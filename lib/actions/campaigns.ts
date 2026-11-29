@@ -831,19 +831,10 @@ export async function getKeywordPlacementCampaigns(placement: string, categorySl
 
   let eligible: any[];
   if (placement === 'best-groups') {
-    // Best Telegram Groups: one frozen ad per URL. No Math.random. Same HTML every crawl.
+    // Hand the whole pool to the page. The card picks one in the browser on each load
+    // so a refresh can show a different picture. Order stays stable for the page payload.
     const pool = [...filtered].sort((a, b) => String(a._id).localeCompare(String(b._id)));
-    if (pool.length === 0) {
-      eligible = [];
-    } else {
-      const key = `${placement}:${slug}`;
-      let hash = 0;
-      for (let i = 0; i < key.length; i++) {
-        hash = ((hash << 5) - hash) + key.charCodeAt(i);
-        hash |= 0;
-      }
-      eligible = [pool[Math.abs(hash) % pool.length]];
-    }
+    eligible = pool.slice(0, max);
   } else {
     // ROTATION (brain: inc-top-groups-rotation): every assigned ad must rotate, not just the
     // top-priority one. Boost-weighted shuffle - boosted ads get BOOST_WEIGHT draws (more visibility)

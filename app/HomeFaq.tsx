@@ -193,6 +193,42 @@ export const HOME_FAQ_ITEMS: HomeFaqItem[] = [
     ],
   },
   {
+    q: 'How do I report copyright or ask for something to be removed?',
+    blocks: [
+      {
+        type: 'p',
+        text: 'Contact us. If it is your content, or a valid DMCA notice, we take it down right away. Send the link and where we can reach you. The DMCA page lists what a notice should include.',
+      },
+    ],
+  },
+  {
+    q: 'Is my privacy respected?',
+    blocks: [
+      {
+        type: 'p',
+        text: 'Yes. Your privacy is respected. We use what we need to run your account and the site. We do not sell your personal details. The Privacy Policy spells out the rest.',
+      },
+    ],
+  },
+  {
+    q: 'How do payments work?',
+    blocks: [
+      {
+        type: 'p',
+        text: 'Browsing stays free. The only thing you pay for is ErogramX Premium, and you pick the plan on the Premium page. You do not need to pay to look around, search, or open a public listing.',
+      },
+    ],
+  },
+  {
+    q: 'How do you handle safety?',
+    blocks: [
+      {
+        type: 'p',
+        text: 'ErogramX is for adults. Anything involving a minor is removed immediately and that account is terminated. If you see it, Contact us and we pull it.',
+      },
+    ],
+  },
+  {
     q: 'Can I find the best camsites and best VR porn here too?',
     blocks: [
       {

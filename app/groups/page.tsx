@@ -538,7 +538,7 @@ export async function GroupsPageView({ page = 1 }: { page?: number }) {
 
   // In-feed ads + story data + featured creators + filter options — all in parallel
   const [topBannerCampaigns, feedCampaignsRaw, storyData, featuredCreatorItems, filterOpts, linkedOfKeys] = await Promise.all([
-    getActiveCampaigns('top-banner', { page: 'groups' }),
+    getActiveCampaigns('top-banner', { page: 'groups-main' }),
     getActiveFeedCampaigns('groups'),
     storiesEnabled ? getCachedStoryData(storyConfig, locale) : Promise.resolve([] as StoryCategory[]),
     getFeaturedCreatorFeedItems().catch(() => []),

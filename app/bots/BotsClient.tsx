@@ -506,11 +506,13 @@ export default function BotsClient({ initialBots, initialTopBots = [], initialAd
           ) : null}
         </motion.div>
 
-        {!isMainBotsPage ? (
-          <div className="w-full mb-6 sm:mb-8">
-            <HeaderBanner campaigns={topBannerCampaigns} />
-          </div>
-        ) : null}
+        <div className="w-full mb-6 sm:mb-8">
+          <HeaderBanner
+            campaigns={topBannerCampaigns}
+            pickEachRefresh={!initialCountry || initialCountry === 'All'}
+            quiet={!initialCountry || initialCountry === 'All'}
+          />
+        </div>
 
         {/* Filter bar — same framework as AI NSFW: compact, centered, inline */}
         <div className="mb-6 sm:mb-8 flex flex-wrap items-center justify-center gap-2">

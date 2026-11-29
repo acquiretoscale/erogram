@@ -110,10 +110,19 @@ function TopSlotOFCreatorCard({ ad }: { ad: FeedCampaign }) {
  */
 export default function BestGroupsAds({ ads, variant }: BestGroupsAdsProps) {
   const isTelegram = useIsTelegramBrowser();
+  const [pick, setPick] = useState(0);
+  const [picked, setPicked] = useState(ads.length <= 1);
+  useEffect(() => {
+    if (ads.length > 1) setPick(Math.floor(Math.random() * ads.length));
+    setPicked(true);
+  }, [ads.length]);
   if (!ads.length || isTelegram) return null;
 
   if (variant === 'top') {
-    const ad = ads[0];
+    if (ads.length > 1 && !picked) {
+      return <div className="mb-12 min-h-[320px]" aria-hidden />;
+    }
+    const ad = ads[pick] || ads[0];
     // onlyfans-creator needs album-aware rotation + stable click index.
     if (ad.adType === 'onlyfans-creator') {
       return <TopSlotOFCreatorCard ad={ad} />;

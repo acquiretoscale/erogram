@@ -7,8 +7,10 @@
 export const BANNER_PAGES = [
   { value: 'homepage', label: 'Homepage' },
   { value: 'groups', label: 'Groups hub' },
+  { value: 'groups-main', label: 'Groups main list' },
   { value: 'group', label: 'Group pages' },
   { value: 'bots', label: 'Bots hub' },
+  { value: 'bots-main', label: 'Bots main list' },
   { value: 'bot', label: 'Bot pages' },
   { value: 'ainsfw', label: 'AI NSFW hub' },
   { value: 'ainsfw-page', label: 'AI NSFW pages' },

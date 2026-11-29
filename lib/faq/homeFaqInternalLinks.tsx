@@ -33,6 +33,10 @@ export const HOME_FAQ_LINK_RULES: FaqLinkRule[] = [
   { phrase: 'Submit your Telegram Group', href: '/add/group', budgetKey: 'submit-group', maxLinks: 5 },
   { phrase: 'Submit your Telegram Bot', href: '/add/bot', budgetKey: 'submit-bot', maxLinks: 5 },
   { phrase: 'Submit OnlyFans Creator', href: '/submit', budgetKey: 'submit-of', maxLinks: 5 },
+  { phrase: 'Contact us', href: '/contact', budgetKey: 'contact', maxLinks: 3 },
+  { phrase: 'DMCA page', href: '/dmca', budgetKey: 'dmca', maxLinks: 2 },
+  { phrase: 'Privacy Policy', href: '/privacy', budgetKey: 'privacy', maxLinks: 2 },
+  { phrase: 'Premium page', href: '/premium', budgetKey: 'premium', maxLinks: 2 },
 
   /* ── AI NSFW / AI porn generators ── */
   { phrase: 'AI porn video generators', href: '/best-ai-porn-generator', budgetKey: 'best-ai-porn-generator', maxLinks: 2 },
@@ -102,6 +106,8 @@ export const HOME_FAQ_LINK_RULES: FaqLinkRule[] = [
 
   /* ── niche TG group categories ── */
   { phrase: 'OnlyFans leaks', href: '/best-telegram-groups/onlyfans-leaks', budgetKey: 'best-of-leaks', maxLinks: 2 },
+  { phrase: 'Instagram models', href: '/best-telegram-groups/instagram-models', budgetKey: 'best-instagram', maxLinks: 2 },
+  { phrase: 'TikTok', href: '/best-telegram-groups/tiktok', budgetKey: 'best-tiktok', maxLinks: 2, wordBoundary: true },
   { phrase: 'Best OnlyFans groups', href: '/best-telegram-groups/onlyfans', budgetKey: 'best-of-groups', maxLinks: 2 },
   { phrase: 'Best Asian groups', href: '/best-telegram-groups/asian', budgetKey: 'best-asian-group', maxLinks: 2 },
   { phrase: 'Best MILF groups', href: '/best-telegram-groups/milf', budgetKey: 'best-milf', maxLinks: 2 },

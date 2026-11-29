@@ -879,7 +879,11 @@ export default function GroupsClient({ initialGroups, feedCampaigns = [], initia
 
         {/* Global top banner (below stories) */}
         <div className="w-full mb-4">
-          <HeaderBanner campaigns={topBannerCampaigns} />
+          <HeaderBanner
+            campaigns={topBannerCampaigns}
+            pickEachRefresh={!initialCountry}
+            quiet={!initialCountry}
+          />
         </div>
 
         <div className="flex flex-col gap-6">

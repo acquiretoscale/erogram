@@ -1,13 +1,10 @@
 import { NextResponse } from 'next/server';
 import connectDB from '@/lib/db/mongodb';
 import { Group, Campaign, CampaignClick } from '@/lib/models';
-import mongoose from 'mongoose';
 import { isAdTrackingPaused } from '@/lib/adTrackingKillSwitch';
+import { getPublicActiveVisitors } from '@/lib/stats/liveVisitors';
 
 export const dynamic = 'force-dynamic';
-
-// Display base added to the live "visiting now" counter shown on public pages.
-const VISITING_NOW_BASE = 600;
 
 export async function GET() {
   try {
@@ -16,9 +13,7 @@ export async function GET() {
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const thirtyMinAgo = new Date(Date.now() - 30 * 60 * 1000);
 
-    const siteVisitsCol = mongoose.connection.db!.collection('sitevisits');
     const trackingOff = await isAdTrackingPaused();
 
     const [viewsResult, approvedGroupCount, campaignClicksSummary, last24hCount, last7dCount, last30dCount, activeVisitors] = await Promise.all([
@@ -30,7 +25,7 @@ export async function GET() {
       trackingOff ? Promise.resolve(0) : CampaignClick.countDocuments({ clickedAt: { $gte: twentyFourHoursAgo } }),
       trackingOff ? Promise.resolve(0) : CampaignClick.countDocuments({ clickedAt: { $gte: sevenDaysAgo } }),
       trackingOff ? Promise.resolve(0) : CampaignClick.countDocuments({ clickedAt: { $gte: thirtyDaysAgo } }),
-      siteVisitsCol.countDocuments({ ts: { $gte: thirtyMinAgo } }).catch(() => 0),
+      getPublicActiveVisitors().catch(() => 0),
     ]);
 
     const totalViews = viewsResult[0]?.totalViews ?? 0;
@@ -76,7 +71,7 @@ export async function GET() {
       totalGroups: approvedGroupCount,
       last24hClicks: last24hDisplay,
       clickBreakdown,
-      activeVisitors: VISITING_NOW_BASE + (activeVisitors as number) + 14 + Math.floor(Math.sin(Date.now() / 120_000) * 4 + 4),
+      activeVisitors,
       last7dClicks: last7dDisplay,
       last30dClientClicks: totalGroupClicks,
       adTrackingPaused: trackingOff,

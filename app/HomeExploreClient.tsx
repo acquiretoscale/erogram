@@ -592,6 +592,36 @@ export default function HomeExploreClient({
           </div>
         )}
 
+        <div className="mt-16 sm:mt-20 max-w-7xl mx-auto px-4">
+          <SectionTitle
+            accent="Uncensored AI"
+            sizeClass="text-2xl sm:text-3xl md:text-4xl"
+          >
+            Explore the best
+          </SectionTitle>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[
+              { href: '/best-ainsfw', label: 'Best AI NSFW' },
+              { href: '/best-ai-girlfriend', label: 'Best AI Girlfriend' },
+              { href: '/best-undress-ai', label: 'Best Undress AI' },
+              { href: '/best-ai-porn-generator', label: 'Best AI Porn Generator' },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={lp(item.href)}
+                className="p-4 rounded-2xl bg-white hover:bg-white/95 shadow-[0_6px_20px_-6px_rgba(0,0,0,0.4)] transition-all hover:scale-105 text-center group"
+              >
+                <div className="text-lg font-bold text-[#0a0a0b] group-hover:text-[#c0392f] transition-colors">
+                  {item.label}
+                </div>
+                <div className="text-[12px] sm:text-[11px] text-[#6b7280] mt-1">
+                  Top 10
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
         {locale === 'en' && featuredArticles.length > 0 && (
           <section className="mt-16 sm:mt-20">
             <SectionTitle accent={t('home.latestTitle2', 'Articles')}>

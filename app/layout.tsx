@@ -8,6 +8,8 @@ import { getLocale, getPathname } from "@/lib/i18n/server";
 import { getDictionary, LocaleProvider } from "@/lib/i18n";
 import { LOCALE_HREFLANG, DEFAULT_LOCALE } from "@/lib/i18n/config";
 import { buildSocialMeta, buildMetadataAlternates } from "@/lib/seo/socialMeta";
+import { getPublicActiveVisitors } from "@/lib/stats/liveVisitors";
+import { LiveVisitorProvider } from "@/components/LiveVisitorSeed";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -110,6 +112,7 @@ export default async function RootLayout({
   const locale = await getLocale();
   const pathname = await getPathname();
   const dict = await getDictionary(locale);
+  const liveVisitors = await getPublicActiveVisitors().catch(() => 0);
 
   return (
     <html lang={LOCALE_HREFLANG[DEFAULT_LOCALE]}>
@@ -149,9 +152,11 @@ export default async function RootLayout({
         <ClarityScript />
 
         <LocaleProvider locale={locale} dict={dict} publicPathname={pathname}>
-          <LayoutWrapper>
-            {children}
-          </LayoutWrapper>
+          <LiveVisitorProvider count={liveVisitors}>
+            <LayoutWrapper>
+              {children}
+            </LayoutWrapper>
+          </LiveVisitorProvider>
         </LocaleProvider>
       </body>
     </html>

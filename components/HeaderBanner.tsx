@@ -18,6 +18,10 @@ interface HeaderBannerProps {
   placement?: string;
   /** Homepage only: desktop caps are 40% larger (70vw / 392px). */
   enlargeDesktop?: boolean;
+  /** Pick one picture on load. A refresh shows the other. No timer. */
+  pickEachRefresh?: boolean;
+  /** Hide the small corner label. */
+  quiet?: boolean;
 }
 
 const DEVICE_CLASS: Record<string, string> = {
@@ -37,17 +41,23 @@ export default function HeaderBanner({
   className = '',
   placement = 'top-banner',
   enlargeDesktop = false,
+  pickEachRefresh = false,
+  quiet = false,
 }: HeaderBannerProps) {
   const items = useMemo(() => (campaigns ?? []).filter((c) => c?.creative), [campaigns]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [chosen, setChosen] = useState(items.length <= 1);
   useEffect(() => {
-    if (items.length <= 1) return;
-    setCurrentIndex(Math.floor(Math.random() * items.length));
+    if (items.length > 1) {
+      setCurrentIndex(Math.floor(Math.random() * items.length));
+    }
+    setChosen(true);
+    if (pickEachRefresh || items.length <= 1) return;
     const id = window.setInterval(() => {
       setCurrentIndex((i) => (i + 1) % items.length);
     }, ROTATE_MS);
     return () => window.clearInterval(id);
-  }, [items.length]);
+  }, [items.length, pickEachRefresh]);
 
   const current = items[currentIndex] ?? items[0];
 
@@ -57,6 +67,9 @@ export default function HeaderBanner({
   }, [placement]);
 
   if (!items.length || !current) return null;
+  if (pickEachRefresh && items.length > 1 && !chosen) {
+    return <div className={`w-full ${className}`.trim()} aria-hidden />;
+  }
 
   const { creative: src, destinationUrl: href } = current;
   const deviceCls = DEVICE_CLASS[current.bannerDevice || ''] || '';
@@ -88,12 +101,14 @@ export default function HeaderBanner({
               style={{ display: 'block' }}
             />
           </a>
-          <a
-            href="/promo"
-            className="absolute bottom-1 right-1.5 text-[9px] font-medium text-white/40 hover:text-white/60 transition-colors drop-shadow-sm"
-          >
-            Sponsored
-          </a>
+          {quiet ? null : (
+            <a
+              href="/promo"
+              className="absolute bottom-1 right-1.5 text-[9px] font-medium text-white/40 hover:text-white/60 transition-colors drop-shadow-sm"
+            >
+              Sponsored
+            </a>
+          )}
         </div>
       </div>
       {items.map((c) => (

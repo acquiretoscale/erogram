@@ -14,6 +14,7 @@ import { getActiveCampaigns, getKeywordPlacementCampaigns } from '@/lib/actions/
 import HeaderBanner from '@/components/HeaderBanner';
 import BestGroupsAds from '@/app/best-telegram-groups/BestGroupsAds';
 import BestGroupRankCard from '@/app/best-telegram-groups/BestGroupRankCard';
+import UncensoredAiLinks from '@/components/UncensoredAiLinks';
 import { getMetaDescription } from '@/lib/bestTelegramGroups/metaDescriptions';
 import {
   buildTop10Ranking,
@@ -249,10 +250,9 @@ export default async function BestGroupsPage({ params }: PageProps) {
 
     // Ad network: one agnostic ad for this Top-10 page (keyword-targeted to this category).
     const [bestGroupsAds, topBannerCampaigns] = await Promise.all([
-      getKeywordPlacementCampaigns('best-groups', decodedSlug, 1).catch(() => []),
+      getKeywordPlacementCampaigns('best-groups', decodedSlug, 8).catch(() => []),
       getActiveCampaigns('top-banner', { page: 'ranking-groups' }).catch(() => []),
     ]);
-    const topGroupAd = (bestGroupsAds as any[])[0] || null;
 
     return (
         <div className="min-h-screen bg-[#111111] text-[#f5f5f5]">
@@ -289,8 +289,8 @@ export default async function BestGroupsPage({ params }: PageProps) {
                 {/* Main List — Featured ad + free ranks first; premium teases at bottom */}
                 {ranking.length > 0 ? (
                     <div className="space-y-12 mb-20">
-                        {topGroupAd && (
-                            <BestGroupsAds variant="top" ads={[topGroupAd as any]} />
+                        {bestGroupsAds.length > 0 && (
+                            <BestGroupsAds variant="top" ads={bestGroupsAds as any} />
                         )}
                         {ranking.filter((e) => !e.isPremium).map((entry) => (
                             <BestGroupRankCard
@@ -389,6 +389,7 @@ export default async function BestGroupsPage({ params }: PageProps) {
                         {dict.bestGroups.browseAll}
                     </Link>
                 </div>
+                <UncensoredAiLinks />
             </main>
         </div>
     );

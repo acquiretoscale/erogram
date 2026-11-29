@@ -192,7 +192,7 @@ export async function BotsPageView({ page = 1 }: { page?: number }) {
     getAdverts(),
     getActiveFeedCampaigns('bots'),
     getTopBots(10),
-    getActiveCampaigns('top-banner', { page: 'bots' }).catch(() => []),
+    getActiveCampaigns('top-banner', { page: 'bots-main' }).catch(() => []),
     getAinsfwTrending(),
   ]);
 

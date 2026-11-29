@@ -10,6 +10,7 @@ import Navbar from '@/components/Navbar';
 import HeaderBanner from '@/components/HeaderBanner';
 import { getActiveCampaigns } from '@/lib/actions/campaigns';
 import BestGroupRankCard from '@/app/best-telegram-groups/BestGroupRankCard';
+import UncensoredAiLinks from '@/components/UncensoredAiLinks';
 import { buildSocialMeta } from '@/lib/seo/socialMeta';
 import { getLocale } from '@/lib/i18n/server';
 import type { Locale } from '@/lib/i18n';
@@ -289,6 +290,7 @@ export default async function BestCountryGroupsPage({ params }: PageProps) {
                         Browse All {realCountry} Groups
                     </Link>
                 </div>
+                <UncensoredAiLinks />
             </main>
         </div>
     );

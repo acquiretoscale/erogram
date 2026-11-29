@@ -108,6 +108,22 @@ const nextConfig: NextConfig = {
         destination: '/groups',
         permanent: true,
       },
+      // Removed Brazilian-Portuguese group pages. Old links go to the groups list.
+      ...[
+        '/lesbicas-gostosas-3',
+        '/lesbicas-gostosas-2',
+        '/lesbica-brasileira',
+        '/mulheres-lesbicas',
+        '/amigas-gostosasafada',
+        '/amigas-lesbicas',
+        '/lesbicas-amadoras',
+        '/lesbicas-sa',
+        '/seja-danada',
+      ].map((source) => ({
+        source,
+        destination: '/groups',
+        permanent: true,
+      })),
       // Blog migration: old /articles → new /blog (301, preserves slug)
       {
         source: '/articles',

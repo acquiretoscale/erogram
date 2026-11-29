@@ -11,6 +11,7 @@ import { RtaBadge } from '@/components/AgeGate';
 import ErogramWordmark from '@/components/ErogramWordmark';
 import { TelegramPlaneIcon } from '@/lib/icons/TelegramPlaneIcon';
 import PublisherNewListing from '@/components/publisher/PublisherNewListing';
+import { useLiveVisitorSeed } from '@/components/LiveVisitorSeed';
 
 const NAV_PRE: Array<{ labelKey: string; fallback: string; href: string; badge?: string }> = [
   { labelKey: 'nav.groups', fallback: 'Groups', href: '/groups' },
@@ -54,8 +55,9 @@ function LiveVisitorBar() {
 
 function LiveVisitorCount() {
   const { t } = useTranslation();
-  const [count, setCount] = useState(0);
-  const [live, setLive] = useState(false);
+  const seed = useLiveVisitorSeed();
+  const [count, setCount] = useState(seed);
+  const [live, setLive] = useState(seed > 0);
 
   useEffect(() => {
     const fetchCount = () => {
@@ -406,172 +408,111 @@ const MENU_LABEL = 'text-center text-[11px] font-extrabold tracking-[0.28em] upp
 const GOLD_BG = 'linear-gradient(135deg, #b8860b 0%, #ffd700 40%, #fff8b0 55%, #ffd700 70%, #b8860b 100%)';
 const GOLD_SHADOW = '0 4px 18px -6px rgba(255,215,0,0.55), inset 0 1px 0 rgba(255,255,255,0.4)';
 
-function UpgradePremiumButton({ href, onClick, label }: { href: string; onClick?: () => void; label?: string }) {
+function UpgradePremiumButton({ href, onClick, label, large = false }: { href: string; onClick?: () => void; label?: string; large?: boolean }) {
   const { t } = useTranslation();
   return (
     <Link
       href={href}
       onClick={onClick}
-      className="mx-2 my-1.5 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-[12px] font-black text-[#1a0f00] tracking-tight transition-all hover:brightness-105 active:scale-[0.98]"
+      className={`w-full flex items-center justify-center gap-1.5 font-black text-[#1a0f00] tracking-tight transition-all hover:brightness-105 active:scale-[0.99] ${large ? 'h-12 rounded-2xl text-[14px]' : 'px-3 py-2.5 rounded-lg text-[12px]'}`}
       style={{ background: GOLD_BG, boxShadow: GOLD_SHADOW }}
     >
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="#1a0f00" className="shrink-0" aria-hidden><path d="M12 2L14.09 8.26L20 9.27L15.55 13.97L16.91 20L12 16.9L7.09 20L8.45 13.97L4 9.27L9.91 8.26L12 2Z" /></svg>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" className="shrink-0" aria-hidden><path d="M12 2L14.09 8.26L20 9.27L15.55 13.97L16.91 20L12 16.9L7.09 20L8.45 13.97L4 9.27L9.91 8.26L12 2Z" /></svg>
       {label || t('nav.upgradePremium', 'UPGRADE PREMIUM')}
     </Link>
   );
 }
 
-function MobileNavMenu({ open, lp, onClose }: { open: boolean; lp: (p: string) => string; onClose: () => void }) {
+function MobileSheet({
+  open,
+  auth,
+  lp,
+  accent,
+  onClose,
+  onNewListing,
+}: {
+  open: boolean;
+  auth: MastheadAuth;
+  lp: (p: string) => string;
+  accent: string;
+  onClose: () => void;
+  onNewListing: () => void;
+}) {
   const { t } = useTranslation();
-
-  const item = 'flex items-center gap-3 px-4 py-2.5 text-[14px] text-[#cfc9c2] hover:text-white hover:bg-white/[0.05] active:bg-white/[0.08] transition-colors';
-
-  // Scannable icons for top-tier mobile menu affordance (left icon + label).
-  const navIcon = (href: string) => {
-    if (href === '/') return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>;
-    if (href === '/groups') return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>;
-    if (href === '/bots') return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/></svg>;
-    if (href === '/ainsfw') return <span className="text-[15px] leading-none">🔞</span>;
-    if (href === '/ofsearch') {
-      return (
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
-          <circle cx="12" cy="12" r="10" fill="#00AFF0" />
-          <text x="12" y="16" textAnchor="middle" fill="white" fontSize="11" fontWeight="800" fontFamily="system-ui, sans-serif">
-            OF
-          </text>
-        </svg>
-      );
-    }
-    return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>;
-  };
-
-  return (
-    <motion.div
-      className="lg:hidden overflow-hidden border-t border-white/10"
-      initial={false}
-      animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }}
-      transition={{ duration: 0.3 }}
-    >
-      <div className="px-4 pb-5 pt-3 space-y-3 bg-black">
-        <div className="bg-[#161412] border border-white/10 rounded-xl overflow-hidden py-1">
-          <div className="px-4 py-2.5 text-[13px] font-semibold text-white/50 border-b border-white/[0.06]">{t('nav.explore', 'Explore')}</div>
-
-          {NAV_PRE.map((n) => (
-            <Link key={n.href} href={lp(n.href)} onClick={onClose} className={item}>
-              {navIcon(n.href)}
-              <span className="flex-1">{t(n.labelKey, n.fallback)}</span>
-              {n.badge && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#c0392f] text-white">{n.badge}</span>}
-            </Link>
-          ))}
-
-          <Link href={lp('/best-porn')} onClick={onClose} className={item}>
-            {navIcon('/best-porn')}
-            <span className="flex-1">Porn Websites</span>
-          </Link>
-
-          <Link href="/blog" onClick={onClose} className={item}>
-            <span className="flex-1">{t('nav.blog', 'Blog')}</span>
-          </Link>
-
-          <UpgradePremiumButton href={lp('/premium')} onClick={onClose} label="Upgrade to premium" />
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function MobileUserMenu({ open, auth, lp, onClose, onNewListing }: { open: boolean; auth: MastheadAuth; lp: (p: string) => string; onClose: () => void; onNewListing: () => void }) {
-  const { t } = useTranslation();
-  const { mounted, username, firstName, isPremium, isAdmin, isPublisher, listings, ainsfw, logout } = auth;
+  const { mounted, username, firstName, photoUrl, isPremium, isAdmin, isPublisher, listings, ainsfw, logout } = auth;
+  const signedIn = mounted && !!username;
   const displayName = firstName || username || '';
   const campaignsLabel = listings?.hasPaidCampaign
     ? t('nav.myCampaigns', 'My Campaigns')
     : t('nav.myListings', 'My Listings');
-  const item = 'flex items-center gap-3 px-4 py-2.5 text-[14px] text-[#cfc9c2] hover:text-white hover:bg-white/[0.05] active:bg-white/[0.08] transition-colors';
+
+  const place = 'flex items-center h-14 px-5 rounded-2xl bg-black/30 border border-white/10 text-[20px] font-semibold tracking-tight text-white active:bg-black/45';
+  const quiet = 'text-[14px] text-white/75 active:text-white';
+
+  const places = [
+    ...NAV_PRE.map((n) => ({ href: lp(n.href), label: t(n.labelKey, n.fallback) })),
+    { href: lp('/best-porn'), label: 'Porn Websites' },
+    { href: '/blog', label: t('nav.blog', 'Blog') },
+  ];
 
   return (
     <motion.div
-      className="lg:hidden overflow-hidden border-t border-white/10"
+      className="lg:hidden overflow-hidden"
+      style={{ background: 'linear-gradient(180deg, #5c181c 0%, #3a0d10 55%, #24080a 100%)' }}
       initial={false}
       animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: 0.22 }}
     >
-      <div className="px-4 pb-5 pt-3 bg-black" suppressHydrationWarning>
-        {mounted && username ? (
-          <div className="bg-[#161412] border border-white/10 rounded-xl overflow-hidden py-1">
-            <div className="px-4 py-2.5 text-[13px] font-semibold text-white/50 border-b border-white/[0.06] flex items-center gap-2 flex-wrap">
-              <span>{displayName}</span>
-              {firstName && username && (
-                <span className="text-white/30 font-normal">@{username}</span>
-              )}
-              {isPremium && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/20">VIP</span>}
-            </div>
-
-            {!isPremium && <UpgradePremiumButton href={lp('/premium')} onClick={onClose} />}
-
-            {listings?.hasListings && (
-              <Link href={lp('/my-listings')} onClick={onClose} className={item}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
-                <span className="flex-1">{campaignsLabel}</span>
-                {!!listings.inReviewCount && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/20">{listings.inReviewCount} {t('nav.inReview', 'in review')}</span>}
-              </Link>
-            )}
-            {ainsfw?.hasListings && (
-              <Link href="/ai-nsfw-listings" onClick={onClose} className={item}>
-                <span className="text-[14px] leading-none">🔞</span>
-                <span className="flex-1">{t('nav.myAiNsfw', 'My AI NSFW')}</span>
-                {!!ainsfw.inReviewCount && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/20">{ainsfw.inReviewCount} {t('nav.inReview', 'in review')}</span>}
-              </Link>
-            )}
-            {isPublisher && (
-              <button type="button" onClick={() => { onClose(); onNewListing(); }} className={`${item} w-full text-left`}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg>
-                New listing
-              </button>
-            )}
-            {isAdmin && (
-              <Link href="/admin" onClick={onClose} className={item}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                {t('nav.adminPanel', 'Admin Panel')}
-              </Link>
-            )}
-            {isAdmin && (
-              <Link href="/OF" onClick={onClose} className={item}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M8 12h8M12 8v8"/></svg>
-                {t('nav.ofAdmin', 'OF Admin')}
-              </Link>
-            )}
-            <Link href={lp('/profile')} onClick={onClose} className={item}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>
-              {t('nav.profile', 'Profile')}
-            </Link>
-            <Link href={`${lp('/profile')}?tab=saved`} onClick={onClose} className={item}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
-              {t('nav.saved', 'Saved')}
-            </Link>
-            <Link href="/blog" onClick={onClose} className={item}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-              {t('nav.blog', 'Blog')}
-            </Link>
-            <Link href={`${lp('/profile')}?tab=settings`} onClick={onClose} className={item}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              {t('nav.support', 'Support')}
-            </Link>
-            <div className="border-t border-white/[0.06] mt-1 pt-1">
-              <button onClick={() => { logout(); onClose(); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-[14px] text-white/40 hover:text-red-400 hover:bg-red-500/5 transition-colors text-left">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-                {t('nav.logout', 'Logout')}
-              </button>
+      <div className="px-6 pt-5 pb-6" suppressHydrationWarning>
+        {signedIn && (
+          <div className="flex items-center gap-3 mb-5">
+            <MastheadAvatarIcon photoUrl={photoUrl} label={displayName} accent={accent} size="md" />
+            <div className="min-w-0">
+              <div className="text-[16px] font-semibold text-white truncate">
+                {displayName}
+                {isPremium && <span className="ml-2 text-[11px] font-medium text-[#ffe08a]">VIP</span>}
+              </div>
+              {firstName && username && <div className="text-[13px] text-white/50 truncate">@{username}</div>}
             </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-2">
-            <Link href={lp('/login')} onClick={onClose} className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#161412] border border-white/10 text-[14px] font-bold text-white hover:bg-white/[0.06] transition-colors">
-              {t('nav.login', 'Login')}
+        )}
+
+        <nav className="flex flex-col gap-2">
+          {places.map((item) => (
+            <Link key={item.href} href={item.href} onClick={onClose} className={place}>
+              {item.label}
             </Link>
-            <Link href={lp('/login?mode=join')} onClick={onClose} className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white text-[14px] font-bold text-black hover:opacity-90 transition-opacity">
-              {t('nav.join', 'Join')}
-            </Link>
+          ))}
+        </nav>
+
+        <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
+          {signedIn ? (
+            <>
+              <Link href={lp('/profile')} onClick={onClose} className={quiet}>{t('nav.profile', 'Profile')}</Link>
+              <Link href={`${lp('/profile')}?tab=saved`} onClick={onClose} className={quiet}>{t('nav.saved', 'Saved')}</Link>
+              <Link href={`${lp('/profile')}?tab=settings`} onClick={onClose} className={quiet}>{t('nav.support', 'Support')}</Link>
+              {listings?.hasListings && <Link href={lp('/my-listings')} onClick={onClose} className={quiet}>{campaignsLabel}</Link>}
+              {ainsfw?.hasListings && <Link href="/ai-nsfw-listings" onClick={onClose} className={quiet}>{t('nav.myAiNsfw', 'My AI NSFW')}</Link>}
+              {isPublisher && <button type="button" onClick={() => { onClose(); onNewListing(); }} className={quiet}>New listing</button>}
+              {isAdmin && <Link href="/admin" onClick={onClose} className={quiet}>{t('nav.adminPanel', 'Admin')}</Link>}
+              {isAdmin && <Link href="/OF" onClick={onClose} className={quiet}>{t('nav.ofAdmin', 'OF Admin')}</Link>}
+              <button type="button" onClick={() => { logout(); onClose(); }} className={`${quiet} text-white/45`}>{t('nav.logout', 'Logout')}</button>
+            </>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 w-full">
+              <Link href={lp('/login')} onClick={onClose} className="flex items-center justify-center h-12 rounded-2xl border border-white/25 text-[15px] font-semibold text-white">
+                {t('nav.login', 'Login')}
+              </Link>
+              <Link href={lp('/login?mode=join')} onClick={onClose} className="flex items-center justify-center h-12 rounded-2xl bg-white text-[15px] font-semibold text-[#24080a]">
+                {t('nav.join', 'Join')}
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {!isPremium && (
+          <div className="pt-5">
+            <UpgradePremiumButton href={lp('/premium')} onClick={onClose} label="Upgrade to premium" large />
           </div>
         )}
       </div>
@@ -606,8 +547,11 @@ export function EditorialMasthead({ accent, fixed = false, wordmarkMode = 'defau
   const pathname = usePathname();
   const resolvedAccent = accent ?? accentForPath(pathname || '/');
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [userOpen, setUserOpen] = useState(false);
   const [newListingOpen, setNewListingOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   // Fixed pages already pad for the 58px nav row (pt-20/24/28). The live visitor
   // strip (+5px gap) sits below that and was never in those pads — reserve it here
@@ -681,45 +625,28 @@ export function EditorialMasthead({ accent, fixed = false, wordmarkMode = 'defau
         <div className="lg:hidden ml-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
           <AddToolNav />
           <button
-            onClick={() => { setMobileOpen((v) => !v); setUserOpen(false); }}
-            aria-label="Toggle menu"
-            className="shrink-0 flex flex-col gap-[5px] w-8 h-8 items-center justify-center rounded-lg hover:bg-white/[0.08] active:bg-white/[0.12] transition-colors"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Menu"
+            aria-expanded={mobileOpen}
+            className="shrink-0 flex flex-col gap-[5px] w-9 h-9 items-center justify-center rounded-lg hover:bg-white/[0.08] active:bg-white/[0.12] transition-colors"
           >
-            <motion.span className="w-[18px] h-[1.5px] bg-white/75 rounded-full" animate={{ rotate: mobileOpen ? 45 : 0, y: mobileOpen ? 6.5 : 0 }} transition={{ duration: 0.2 }} />
-            <motion.span className="w-[18px] h-[1.5px] bg-white/75 rounded-full" animate={{ opacity: mobileOpen ? 0 : 1 }} transition={{ duration: 0.2 }} />
-            <motion.span className="w-[18px] h-[1.5px] bg-white/75 rounded-full" animate={{ rotate: mobileOpen ? -45 : 0, y: mobileOpen ? -6.5 : 0 }} transition={{ duration: 0.2 }} />
-          </button>
-          <button
-            onClick={() => { setUserOpen((v) => !v); setMobileOpen(false); }}
-            aria-label="Account menu"
-            className={`shrink-0 transition-all ${
-              userOpen ? 'ring-2 ring-white/50 rounded-full' : 'hover:brightness-110'
-            }`}
-            suppressHydrationWarning
-          >
-            {auth.mounted && auth.username ? (
-              <MastheadAvatarIcon
-                photoUrl={auth.photoUrl}
-                label={auth.firstName || auth.username}
-                accent={resolvedAccent}
-                size="md"
-              />
-            ) : (
-              <span
-                className="w-8 h-8 rounded-full flex items-center justify-center"
-                style={{ background: resolvedAccent }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" /></svg>
-              </span>
-            )}
+            <motion.span className="w-[18px] h-[1.5px] bg-white/80 rounded-full" animate={{ rotate: mobileOpen ? 45 : 0, y: mobileOpen ? 6.5 : 0 }} transition={{ duration: 0.2 }} />
+            <motion.span className="w-[18px] h-[1.5px] bg-white/80 rounded-full" animate={{ opacity: mobileOpen ? 0 : 1 }} transition={{ duration: 0.2 }} />
+            <motion.span className="w-[18px] h-[1.5px] bg-white/80 rounded-full" animate={{ rotate: mobileOpen ? -45 : 0, y: mobileOpen ? -6.5 : 0 }} transition={{ duration: 0.2 }} />
           </button>
         </div>
       </div>
 
       <LiveVisitorBar />
 
-      <MobileNavMenu open={mobileOpen} lp={lp} onClose={() => setMobileOpen(false)} />
-      <MobileUserMenu open={userOpen} auth={auth} lp={lp} onClose={() => setUserOpen(false)} onNewListing={() => setNewListingOpen(true)} />
+      <MobileSheet
+        open={mobileOpen}
+        auth={auth}
+        lp={lp}
+        accent={resolvedAccent}
+        onClose={() => setMobileOpen(false)}
+        onNewListing={() => setNewListingOpen(true)}
+      />
     </header>
       {newListingOpen ? <PublisherNewListing onClose={() => setNewListingOpen(false)} /> : null}
     {fixed ? (
