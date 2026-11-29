@@ -111,6 +111,7 @@ export default function CategoryClient({
           onVoteChange={handleFeaturedVoteChange}
           verifiedSlugs={verifiedSlugs}
           topAdCampaigns={topAdCampaigns}
+          outboundCta
         />
 
         <div className="mb-8">

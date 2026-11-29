@@ -235,10 +235,14 @@ export function withErogramExploreLists(
   latestAiNsfw: ExploreSite[],
   paidBots: ExploreSite[],
   companions: ExploreSite[],
+  generatorSites: ExploreSite[] = [],
 ): ExploreCategory[] {
   const cats = EXPLORE_CATEGORIES.map((category) => {
     if (category.slug === 'best-ai-porn-sites' && latestAiNsfw.length > 0) {
       return { ...category, sites: latestAiNsfw };
+    }
+    if (category.slug === 'best-ai-porn-generator-sites' && generatorSites.length > 0) {
+      return { ...category, sites: generatorSites };
     }
     return category;
   });

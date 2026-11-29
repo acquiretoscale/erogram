@@ -8,7 +8,14 @@ import { withErogramExploreLists, type ExploreCategory, type ExploreSite } from 
 import { ainsfwListIconForSlug } from '@/lib/explore/siteIconDomain';
 import { applyExploreFeatured } from '@/lib/explore/exploreFeatured';
 import { applyExploreAdminData } from '@/lib/explore/applyExploreAdmin';
+import { keepAinsfwToolSites } from '@/lib/explore/ainsfwToolLink';
 import { getExploreAdminSnapshot } from '@/lib/actions/exploreAdmin';
+
+const AI_WEBSITE_LISTS = new Set([
+  'best-ai-porn-sites',
+  'best-ai-porn-generator-sites',
+  'best-ai-companion-websites',
+]);
 
 function listingImage(image?: string): string | undefined {
   if (!image) return undefined;
@@ -108,29 +115,39 @@ export async function loadExplorePageCategories(): Promise<{
   }
 
   const companions = allTools.filter((t) => t.category === 'AI Companion');
+  const generatorTools = allTools.filter((t) => t.category === 'AI Porn Generator');
   let stats: Record<string, { featured?: boolean; upvotes?: number }> = {};
   try {
-    stats = await getAllToolStats(companions.map((t) => t.slug));
+    stats = await getAllToolStats([...companions, ...generatorTools].map((t) => t.slug));
   } catch (e) {
     console.error('[explore] companion stats failed', e);
   }
-  const companionSites = [...companions]
-    .sort((a, b) => {
-      const sa = stats[a.slug];
-      const sb = stats[b.slug];
-      const scoreA = (sa?.featured ? 1_000_000 : 0) + (sa?.upvotes || 0);
-      const scoreB = (sb?.featured ? 1_000_000 : 0) + (sb?.upvotes || 0);
-      return scoreB - scoreA || a.name.localeCompare(b.name);
-    })
-    .map((tool) => ainsfwSite(tool, true));
+
+  const byVotes = (tools: AINsfwTool[]) =>
+    [...tools]
+      .sort((a, b) => {
+        const sa = stats[a.slug];
+        const sb = stats[b.slug];
+        const scoreA = (sa?.featured ? 1_000_000 : 0) + (sa?.upvotes || 0);
+        const scoreB = (sb?.featured ? 1_000_000 : 0) + (sb?.upvotes || 0);
+        return scoreB - scoreA || a.name.localeCompare(b.name);
+      })
+      .map((tool) => ainsfwSite(tool));
+
+  const companionSites = byVotes(companions);
+  const generatorSites = byVotes(generatorTools);
 
   const admin = await getExploreAdminSnapshot();
   const categories = applyExploreFeatured(
     applyExploreAdminData(
-      withErogramExploreLists(latestAiNsfw, paidBots, companionSites),
+      withErogramExploreLists(latestAiNsfw, paidBots, companionSites, generatorSites),
       admin.overrides,
       admin.orders,
     ),
+  ).map((category) =>
+    AI_WEBSITE_LISTS.has(category.slug)
+      ? { ...category, sites: keepAinsfwToolSites(category.sites, allTools) }
+      : category,
   );
   return { categories, listed: admin.listed || {} };
 }

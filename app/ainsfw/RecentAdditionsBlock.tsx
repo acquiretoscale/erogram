@@ -51,6 +51,8 @@ export default function RecentAdditionsBlock({
               initialStats={allStats?.[tool.slug]}
               verified={verifiedSet.has(tool.slug)}
               spotlight
+              hubCta
+              outboundCta
             />
           ))}
         </div>

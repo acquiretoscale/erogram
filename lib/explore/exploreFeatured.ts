@@ -47,7 +47,7 @@ const EXTRA_SITES: Record<string, ExploreSite[]> = {
   'best-ai-porn-generator-sites': [
     {
       name: 'Clothoff.net',
-      url: '/ainsfw/clothoff-net-undress-ai',
+      url: '/ainsfw/clothoff-undress-ai',
       externalUrl: 'https://clothoff.app/r/erogrampro26',
       image:
         'https://pub-5800916b33a845e4b67e2d5be553c1e3.r2.dev/ainsfw/clothoff-net-undress-ai.webp',

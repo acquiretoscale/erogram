@@ -57,8 +57,23 @@ function isInternalExploreUrl(url: string): boolean {
   return url.startsWith('/');
 }
 
+const AI_TOOL_LISTS = new Set([
+  'best-ai-porn-sites',
+  'best-ai-porn-generator-sites',
+  'best-ai-companion-websites',
+]);
+
 function outboundHref(site: ExploreSite): string {
   return site.externalUrl ?? site.url;
+}
+
+/** AI rows open the green tool page. The featured #1 opens the advertiser link. */
+function featuredHref(site: ExploreSite, categorySlug: string, firstPick = false): string {
+  if (AI_TOOL_LISTS.has(categorySlug) && site.url.startsWith('/ainsfw/')) {
+    if (firstPick && site.externalUrl?.startsWith('http')) return site.externalUrl;
+    return site.url;
+  }
+  return outboundHref(site);
 }
 
 function listingHref(site: ExploreSite): string {
@@ -285,7 +300,7 @@ function seeAllHrefFor(slug: string): string | undefined {
 }
 
 function FeaturedLeaderPreview({ site, categorySlug }: { site: ExploreSite; categorySlug: string }) {
-  const href = outboundHref(site);
+  const href = featuredHref(site, categorySlug, true);
   const newTab = opensOutboundInNewTab(site);
   const pickLabel = pickLabelForFirstPick(categorySlug);
   const image = site.image;
@@ -557,7 +572,7 @@ function CategoryCard({
                   : null;
 
               if (site.featured) {
-                const href = outboundHref(site);
+                const href = featuredHref(site, category.slug, index === 0);
                 const newTab = opensOutboundInNewTab(site);
                 return (
                   <li key={`${category.slug}-${exploreSiteKey(site)}-${index}`} style={{ height: `${rowHeight}px` }}>

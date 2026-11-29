@@ -9,7 +9,7 @@ import { applyExploreFeatured } from '@/lib/explore/exploreFeatured';
 import { EXPLORE_CATEGORIES, type ExploreCategory, type ExploreSite } from '@/lib/explore/topPornSitesData';
 import { exploreSiteKey } from '@/lib/explore/siteKey';
 import { ainsfwListIconForSlug } from '@/lib/explore/siteIconDomain';
-import { FAPWISE_TRY_NOW_URL } from '@/lib/ainsfw/fapwiseLinks';
+import { keepAinsfwToolSites } from '@/lib/explore/ainsfwToolLink';
 import connectDB from '@/lib/db/mongodb';
 import { Bot, HomeFeaturedSlot } from '@/lib/models';
 import { loadExplorePageCategories } from '@/lib/explore/loadExplorePageCategories';
@@ -151,19 +151,13 @@ function toolMatchesPattern(tool: AINsfwTool, pattern: string): boolean {
   return haystack.includes(pattern.toLowerCase());
 }
 
-/** Homepage cards that skip the Erogram listing and open the client tracker in a new tab. */
-function directHomeOutbound(site: ExploreSite): ExploreSite {
-  if (!/fapwise/i.test(`${site.name} ${site.url}`)) return site;
-  return { ...site, url: FAPWISE_TRY_NOW_URL, externalUrl: FAPWISE_TRY_NOW_URL, openInNewTab: true };
-}
-
 function pinHomeSitesFirst(
   pageSlug: string,
   sites: ExploreSite[],
   tools: AINsfwTool[],
   stats: Record<string, { upvotes?: number; imageOverride?: string; tryNowUrlOverride?: string }>,
 ): ExploreSite[] {
-  return pinHomeSitesFirstRaw(pageSlug, sites, tools, stats).map(directHomeOutbound);
+  return pinHomeSitesFirstRaw(pageSlug, sites, tools, stats);
 }
 
 function pinHomeSitesFirstRaw(
@@ -530,6 +524,15 @@ async function loadBaseRankingItems(slug: string): Promise<DirectoryRankItem[]> 
     );
   }
 
+  if (
+    page.exploreSourceSlug === 'best-ai-porn-sites' ||
+    page.exploreSourceSlug === 'best-ai-porn-generator-sites'
+  ) {
+    const { categories } = await loadExplorePageCategories();
+    const category = categories.find((entry) => entry.slug === page.exploreSourceSlug);
+    return (category?.sites || []).slice(0, RANKING_LIMIT).map(siteToRankItem);
+  }
+
   if (page.exploreSourceSlug) {
     const category = await loadExploreCategory(page.exploreSourceSlug);
     return (category?.sites || []).slice(0, RANKING_LIMIT).map(siteToRankItem);
@@ -598,10 +601,13 @@ export async function loadHomeDirectoryCategories(): Promise<ExploreCategory[]> 
         );
     return pageToHomeCategory(
       page,
-      enrichAinsfwSiteImages(
-        withSlot(page.slug, pinHomeSitesFirst(page.slug, sites, tools, stats)),
+      keepAinsfwToolSites(
+        enrichAinsfwSiteImages(
+          withSlot(page.slug, pinHomeSitesFirst(page.slug, sites, tools, stats)),
+          tools,
+          stats,
+        ),
         tools,
-        stats,
       ),
     );
   });

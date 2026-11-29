@@ -621,7 +621,16 @@ export default function ToolCard({ tool, index, initialStats, onVoteChange, feat
                 Edit
               </Link>
             ) : null}
-            <Link href={detailHref} target="_blank" rel={listingRel} className="flex flex-col flex-grow min-h-0">
+            <a
+              href={outboundCta && hubSiteIsLink ? hubSiteUrl : detailHref}
+              target="_blank"
+              rel={outboundCta && hubSiteIsLink ? 'nofollow noopener noreferrer' : listingRel}
+              onClick={outboundCta && hubSiteIsLink ? () => {
+                void trackAinsfwToolClick(tool.slug);
+                if (campaignId) trackClick(campaignId, 'ainsfw-featured');
+              } : undefined}
+              className="flex flex-col flex-grow min-h-0"
+            >
             <div
               className={imageShell}
               onTouchStart={isVideoCard ? undefined : handleTouchStart}
@@ -757,7 +766,7 @@ export default function ToolCard({ tool, index, initialStats, onVoteChange, feat
               </div>
               )}
             </div>
-            </Link>
+            </a>
             {hubCta && (
               <div className="mt-auto px-2.5 sm:px-3 pb-2.5 sm:pb-3 pt-0.5">
                 {outboundCta && hubSiteIsLink ? (

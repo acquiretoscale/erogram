@@ -71,18 +71,25 @@ function SectionTitle({
   );
 }
 
+const AI_HOME_CARDS = new Set([
+  'best-ainsfw',
+  'best-ai-girlfriend',
+  'best-undress-ai',
+  'best-ai-porn-generator',
+]);
+
 function isInternalExploreUrl(url: string): boolean {
   return url.startsWith('/');
 }
 
-/** Homepage listings always stay on EROgram when we have an internal page. */
-function listingHref(site: ExploreSite): string {
+/** Homepage listings stay on EROgram. The featured #1 on an AI card opens the advertiser link. */
+function listingHref(site: ExploreSite, affiliate = false): string {
+  if (affiliate && site.externalUrl?.startsWith('http')) return site.externalUrl;
   if (isInternalExploreUrl(site.url)) return site.url;
   return site.externalUrl ?? site.url;
 }
 
-function opensListingInNewTab(site: ExploreSite): boolean {
-  const href = listingHref(site);
+function opensListingInNewTab(site: ExploreSite, href = listingHref(site)): boolean {
   if (isInternalExploreUrl(href)) return Boolean(site.openInNewTab);
   return true;
 }
@@ -125,12 +132,12 @@ function SiteFavicon({ site, large = false }: { site: ExploreSite; large?: boole
   );
 }
 
-function SiteNameLink({ site }: { site: ExploreSite }) {
+function SiteNameLink({ site, affiliate = false }: { site: ExploreSite; affiliate?: boolean }) {
   const className =
     'min-w-0 text-[15px] font-semibold leading-tight text-gray-900 hover:text-[#c0392f] transition-colors truncate';
-  const href = listingHref(site);
+  const href = listingHref(site, affiliate);
 
-  if (opensListingInNewTab(site)) {
+  if (opensListingInNewTab(site, href)) {
     return (
       <a href={href} target="_blank" rel={exploreSiteOutboundRel(site)} className={className}>
         {site.name}
@@ -156,9 +163,9 @@ function PickBadge({ label }: { label: string }) {
   );
 }
 
-function LeaderToolPreview({ site }: { site: ExploreSite }) {
-  const href = listingHref(site);
-  const newTab = opensListingInNewTab(site);
+function LeaderToolPreview({ site, affiliate = false }: { site: ExploreSite; affiliate?: boolean }) {
+  const href = listingHref(site, affiliate);
+  const newTab = opensListingInNewTab(site, href);
   const inner = (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -269,7 +276,9 @@ function CategoryCard({
         />
       ) : null}
 
-      {leaderSite ? <LeaderToolPreview site={leaderSite} /> : null}
+      {leaderSite ? (
+        <LeaderToolPreview site={leaderSite} affiliate={AI_HOME_CARDS.has(category.slug)} />
+      ) : null}
 
       <div className="px-3 py-2.5 bg-white overflow-hidden" style={{ height: `${previewHeight}px` }}>
         <ol>
@@ -289,9 +298,11 @@ function CategoryCard({
                   ? category.badgeLabel || pickLabelForFirstPick(category.slug)
                   : null;
 
+              const sendToAffiliate = AI_HOME_CARDS.has(category.slug) && index === 0;
+
               if (site.featured) {
-                const href = listingHref(site);
-                const newTab = opensListingInNewTab(site);
+                const href = listingHref(site, sendToAffiliate);
+                const newTab = opensListingInNewTab(site, href);
                 const rowInner = (
                   <>
                     <span className={`shrink-0 tabular-nums text-right ${rankClass}`}>{index + 1}</span>
@@ -326,7 +337,7 @@ function CategoryCard({
                 >
                   <span className={`shrink-0 tabular-nums text-right ${rankClass}`}>{index + 1}</span>
                   <SiteFavicon site={site} />
-                  <SiteNameLink site={site} />
+                  <SiteNameLink site={site} affiliate={sendToAffiliate} />
                 </li>
               );
             })
