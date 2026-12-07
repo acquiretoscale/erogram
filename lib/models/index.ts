@@ -14,6 +14,8 @@ export const userSchema = new Schema(
     username: { type: String, required: true, unique: true },
     email: { type: String, sparse: true, default: undefined },
     password: { type: String },
+    /** Publisher role: can add/edit listings via the publisher panel. Set in /admin/users. */
+    isPublisher: { type: Boolean, default: false },
     emailVerified: { type: Boolean, default: false },
     emailVerifyToken: { type: String, default: null },
     emailVerifyTokenExpires: { type: Date, default: null },

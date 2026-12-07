@@ -7,8 +7,23 @@ import { AINsfwToolStats, Campaign, Advertiser, AINsfwSubmission, User, PremiumE
 import type { AINsfwTool } from '@/app/ainsfw/types';
 import { invertToolSlug, toolSlug } from '@/app/ainsfw/data';
 import { LOCALES } from '@/lib/i18n/config';
+import { getOrCreateNsfwAdvertiser, setToolFeatured } from '@/lib/ainsfw/setToolFeatured';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default_jwt_secret';
+
+/** Admin-only gate for the actions used by /admin AI NSFW tab. */
+async function requireAinsfwAdmin(token: string) {
+  let id: string | undefined;
+  try {
+    id = (jwt.verify(token || '', JWT_SECRET) as { id?: string }).id;
+  } catch {
+    throw new Error('Your admin session has expired. Log in again to continue.');
+  }
+  if (!id) throw new Error('Please log in as admin.');
+  await connectDB();
+  const user = await User.findById(id).select('isAdmin').lean() as { isAdmin?: boolean } | null;
+  if (!user?.isAdmin) throw new Error('This account is not an admin.');
+}
 
 export async function revalidateAinsfwPublic(slug?: string) {
   try {
@@ -134,7 +149,8 @@ export async function getAllToolStats(slugs: string[]): Promise<Record<string, T
   return map;
 }
 
-export async function getAllToolStatsAdmin(slugs: string[]): Promise<Record<string, ToolStatsData>> {
+export async function getAllToolStatsAdmin(token: string, slugs: string[]): Promise<Record<string, ToolStatsData>> {
+  await requireAinsfwAdmin(token);
   await connectDB();
   const querySlugs = [...new Set(slugs.flatMap((s) => {
     const alt = invertToolSlug(s);
@@ -199,11 +215,13 @@ export async function unvoteOnTool(slug: string, direction: 'up' | 'down'): Prom
 }
 
 export async function adminSetToolVotes(
+  token: string,
   slug: string,
   upvotes: number,
   downvotes: number,
   tryNowUrl?: string,
 ): Promise<{ upvotes: number; downvotes: number }> {
+  await requireAinsfwAdmin(token);
   await connectDB();
   const set: Record<string, unknown> = {
     upvotes: Math.max(0, upvotes),
@@ -299,13 +317,6 @@ export async function submitReview(
   return { message: 'Your review is live!' };
 }
 
-async function getOrCreateNsfwAdvertiser() {
-  let adv = await Advertiser.findOne({ name: 'AI NSFW Featured' }).lean() as any;
-  if (!adv) {
-    adv = await Advertiser.create({ name: 'AI NSFW Featured', email: 'internal@erogram.biz', company: 'Internal', status: 'active' });
-  }
-  return adv._id;
-}
 
 /** Drop expired 1-month boost featured flags (submission + matching stats + pause campaign). */
 async function expireAinsfwBoostFeatured() {
@@ -352,46 +363,9 @@ const activeBoostFeaturedFilter = () => {
   };
 };
 
-export async function adminSetFeatured(slug: string, featured: boolean): Promise<boolean> {
-  await connectDB();
-
-  const doc = await AINsfwToolStats.findOneAndUpdate(
-    { slug },
-    { $set: { featured } },
-    { upsert: true, new: true },
-  ) as any;
-
-  if (featured) {
-    if (doc.campaignId) {
-      await Campaign.findByIdAndUpdate(doc.campaignId, { $set: { status: 'active', isVisible: true } });
-    } else {
-      const advertiserId = await getOrCreateNsfwAdvertiser();
-      const now = new Date();
-      const endDate = new Date(now.getFullYear() + 2, now.getMonth(), now.getDate());
-      const campaign = await Campaign.create({
-        advertiserId,
-        name: `Featured NSFW: ${slug}`,
-        internalName: slug,
-        slot: 'ainsfw',
-        creative: '',
-        destinationUrl: `/${slug}`,
-        startDate: now,
-        endDate,
-        status: 'active',
-        isVisible: true,
-        adType: 'featured-nsfw',
-        description: `Featured AI NSFW tool: ${slug}`,
-        buttonText: 'Try Now',
-      });
-      await AINsfwToolStats.findOneAndUpdate({ slug }, { $set: { campaignId: campaign._id } });
-    }
-  } else {
-    if (doc.campaignId) {
-      await Campaign.findByIdAndUpdate(doc.campaignId, { $set: { status: 'paused', isVisible: false } });
-    }
-  }
-
-  return featured;
+export async function adminSetFeatured(token: string, slug: string, featured: boolean): Promise<boolean> {
+  await requireAinsfwAdmin(token);
+  return setToolFeatured(slug, featured);
 }
 
 export interface FeaturedToolInfo {
@@ -536,16 +510,19 @@ function toAdminSubmission(d: any): AdminSubmission {
   };
 }
 
-export async function getAdminSubmissions(): Promise<AdminSubmission[]> {
+export async function getAdminSubmissions(token: string): Promise<AdminSubmission[]> {
+  await requireAinsfwAdmin(token);
   await connectDB();
   const docs = await AINsfwSubmission.find({}).sort({ createdAt: -1 }).lean() as any[];
   return docs.map(toAdminSubmission);
 }
 
 export async function adminUpdateSubmission(
+  token: string,
   id: string,
   updates: { description?: string; status?: string; featured?: boolean; featuredDays?: number; unlisted?: boolean; tryNowUrl?: string },
 ): Promise<AdminSubmission | null> {
+  await requireAinsfwAdmin(token);
   await connectDB();
   const set: Record<string, any> = {};
   if (updates.description !== undefined) set.description = updates.description;
@@ -587,7 +564,8 @@ export async function adminUpdateSubmission(
   return toAdminSubmission(doc);
 }
 
-export async function adminApprovePaidAinsfwListing(id: string): Promise<AdminSubmission | null> {
+export async function adminApprovePaidAinsfwListing(token: string, id: string): Promise<AdminSubmission | null> {
+  await requireAinsfwAdmin(token);
   await connectDB();
   const before = await AINsfwSubmission.findById(id).lean() as any;
   if (!before) return null;
@@ -607,7 +585,7 @@ export async function adminApprovePaidAinsfwListing(id: string): Promise<AdminSu
   ).lean() as any;
   if (!doc) return null;
   if (doc.featured) {
-    await adminSetFeatured(doc.slug, true);
+    await setToolFeatured(doc.slug, true);
     await AINsfwToolStats.updateOne(
       { slug: doc.slug },
       {

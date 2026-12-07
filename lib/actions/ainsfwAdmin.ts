@@ -4,7 +4,8 @@ import jwt from 'jsonwebtoken';
 import sharp from 'sharp';
 import connectDB from '@/lib/db/mongodb';
 import { User, AINsfwToolStats, AINsfwSubmission, Campaign } from '@/lib/models';
-import { adminSetFeatured, revalidateAinsfwPublic } from '@/lib/actions/ainsfw';
+import { revalidateAinsfwPublic } from '@/lib/actions/ainsfw';
+import { setToolFeatured } from '@/lib/ainsfw/setToolFeatured';
 import { isPublisherToken } from '@/lib/auth/publisherAccess';
 import { uploadToR2, isR2Configured, deleteFromR2 } from '@/lib/r2';
 import { AINSFW_GALLERY } from '@/app/ainsfw/galleryMap';
@@ -33,7 +34,7 @@ function readUserId(token: string): string {
 }
 
 async function requireAdmin(token: string) {
-  if (isPublisherToken(token)) return;
+  if (await isPublisherToken(token)) return;
   const id = readUserId(token);
   await connectDB();
   const user = await User.findById(id).select('isAdmin').lean() as { isAdmin?: boolean } | null;
@@ -245,7 +246,7 @@ export async function adminSaveToolContent(
 
   if (data.featuredDuration) {
     const on = data.featuredDuration !== 'off';
-    await adminSetFeatured(key, on);
+    await setToolFeatured(key, on);
     const fresh = await AINsfwToolStats.findOne({ slug: key }).select('campaignId').lean() as { campaignId?: unknown } | null;
     if (fresh?.campaignId) {
       const end = data.featuredDuration === 'lifetime' || data.featuredDuration === 'off'

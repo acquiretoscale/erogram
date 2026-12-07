@@ -26,8 +26,8 @@ import { slugifyExploreSiteKey } from '@/lib/explore/exploreCustomSites';
 import { getExploreSiteListing } from '@/lib/explore/exploreSiteListings';
 import { revalidatePath } from 'next/cache';
 
-function requirePublisher(token: string) {
-  if (!isPublisherToken(token)) throw new Error('Unauthorized');
+async function requirePublisher(token: string) {
+  if (!(await isPublisherToken(token))) throw new Error('Unauthorized');
 }
 
 export async function getPublisherListingChoices() {
@@ -52,7 +52,7 @@ export async function submitPublisherDraft(
     reviewBlocks?: { title: string; body: string }[];
   },
 ) {
-  requirePublisher(token);
+  await requirePublisher(token);
   const name = input.name.trim();
   const url = input.url.trim();
   const description = (input.description || '').trim() || name;
@@ -146,7 +146,7 @@ export async function submitPublisherDraft(
 }
 
 export async function listAinsfwDrafts(token: string) {
-  if (!isPublisherToken(token) && !(await isAdminToken(token))) return [];
+  if (!(await isPublisherToken(token)) && !(await isAdminToken(token))) return [];
   await connectDB();
   const rows = await AINsfwSubmission.find({
     status: 'pending',
@@ -180,8 +180,8 @@ export async function approveAinsfwDraft(token: string, id: string) {
   ).lean() as { slug?: string; featured?: boolean; featuredDuration?: string; featuredExpiresAt?: Date | null } | null;
   if (!doc?.slug) throw new Error('Draft not found');
   if (doc.featured) {
-    const { adminSetFeatured } = await import('@/lib/actions/ainsfw');
-    await adminSetFeatured(doc.slug, true);
+    const { setToolFeatured } = await import('@/lib/ainsfw/setToolFeatured');
+    await setToolFeatured(doc.slug, true);
     await AINsfwToolStats.updateOne(
       { slug: doc.slug },
       {

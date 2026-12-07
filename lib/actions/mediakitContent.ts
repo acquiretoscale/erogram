@@ -17,7 +17,7 @@ export type MediaKitSaveResult =
 
 async function canEditMediaKit(token: string) {
   if (!token) return false;
-  if (isPublisherToken(token)) return true;
+  if (await isPublisherToken(token)) return true;
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as { id?: string };
     if (!decoded.id) return false;

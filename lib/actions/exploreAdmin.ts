@@ -180,7 +180,7 @@ export async function updateExploreSiteListing(
   },
 ) {
   const admin = await authenticateAdmin(token);
-  if (!admin && !isPublisherToken(token)) throw new Error('Unauthorized');
+  if (!admin && !(await isPublisherToken(token))) throw new Error('Unauthorized');
 
   await connectDB();
   await ExploreSiteOverride.findOneAndUpdate(
@@ -322,7 +322,7 @@ export async function removeExploreSite(
 
 export async function listExploreDrafts(token: string) {
   const admin = await authenticateAdmin(token);
-  if (!admin && !isPublisherToken(token)) return [];
+  if (!admin && !(await isPublisherToken(token))) return [];
   await connectDB();
   const rows = await ExploreSiteOverride.find({ isCustom: true, hidden: true })
     .select('categorySlug siteKey name externalUrl')

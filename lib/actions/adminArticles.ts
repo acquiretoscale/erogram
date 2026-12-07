@@ -27,7 +27,7 @@ async function authenticateAdmin(token: string) {
 
 async function requireEditor(token: string) {
   if (!token) throw new Error('Unauthorized');
-  if (isPublisherToken(token)) return;
+  if (await isPublisherToken(token)) return;
   const admin = await authenticateAdmin(token);
   if (!admin) throw new Error('Unauthorized');
 }
