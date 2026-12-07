@@ -20,13 +20,24 @@ function statsSlugQuery(slug: string): string | { $in: string[] } {
   return alt && alt !== slug ? { $in: [slug, alt] } : slug;
 }
 
+function readUserId(token: string): string {
+  if (!token) throw new Error('Please log in as admin.');
+  let decoded: { id?: string };
+  try {
+    decoded = jwt.verify(token, JWT_SECRET) as { id?: string };
+  } catch {
+    throw new Error('Your admin session has expired. Log in again to continue.');
+  }
+  if (!decoded.id) throw new Error('Please log in as admin.');
+  return decoded.id;
+}
+
 async function requireAdmin(token: string) {
-  if (!token) throw new Error('Unauthorized');
   if (isPublisherToken(token)) return;
-  const decoded = jwt.verify(token, JWT_SECRET) as { id?: string };
+  const id = readUserId(token);
   await connectDB();
-  const user = await User.findById(decoded.id).select('isAdmin').lean() as { isAdmin?: boolean } | null;
-  if (!user?.isAdmin) throw new Error('Unauthorized');
+  const user = await User.findById(id).select('isAdmin').lean() as { isAdmin?: boolean } | null;
+  if (!user?.isAdmin) throw new Error('This account is not an admin.');
 }
 
 function slugKey(slug: string): string | { $in: string[] } {
@@ -323,16 +334,28 @@ export async function adminSetToolFeaturedImage(
   token: string,
   slug: string,
   url: string,
-): Promise<{ imageOverride: string } | { error: string }> {
+): Promise<{ imageOverride: string; gallery: string[] } | { error: string }> {
   await requireAdmin(token);
   if (!url) return { error: 'Missing image URL' };
   const key = await ensureStatsDoc(slug);
+  const doc = await getStatsDoc(slug);
+  const gallery = resolveGallery(slug, fieldsFromDoc(doc));
+  const nextGallery = [url, ...gallery.filter((item) => item !== url)];
   await AINsfwToolStats.findOneAndUpdate(
     { slug: key },
-    { $set: { imageOverride: url, coverManaged: true } },
+    { $set: { imageOverride: url, coverManaged: true, customGallery: nextGallery, galleryManaged: true } },
     { upsert: true },
   );
-  return { imageOverride: url };
+  await AINsfwSubmission.updateMany(
+    { slug: slugKey(slug) },
+    { $set: { image: url, screenshots: nextGallery } },
+  );
+  await Campaign.updateMany(
+    { internalName: key, adType: 'featured-nsfw' },
+    { $set: { creative: url } },
+  );
+  await revalidateAinsfwPublic(key);
+  return { imageOverride: url, gallery: nextGallery };
 }
 
 export async function adminUploadToolCoverImage(

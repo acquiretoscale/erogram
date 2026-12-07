@@ -78,6 +78,7 @@ export default function ToolDetailAdminPanel({
   const [uploadingGallery, setUploadingGallery] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [busyUrl, setBusyUrl] = useState<string | null>(null);
+  const [loginNotice, setLoginNotice] = useState('');
 
   const token = () => (typeof window !== 'undefined' ? localStorage.getItem('token') || '' : '');
   const coverPreview = cover && !sameImage(cover, PLACEHOLDER) ? cover : '';
@@ -95,7 +96,9 @@ export default function ToolDetailAdminPanel({
         setReviewBlocks(editor.reviewBlocks.length ? editor.reviewBlocks : [{ title: '', body: '' }]);
         setEditorReady(true);
       })
-      .catch(() => {});
+      .catch((e: { message?: string }) => {
+        if (!cancelled) setLoginNotice(e?.message || 'Could not load the editor.');
+      });
     return () => {
       cancelled = true;
     };
@@ -220,6 +223,7 @@ export default function ToolDetailAdminPanel({
       }
       setCover(result.imageOverride);
       onFeaturedChange(result.imageOverride);
+      if (result.gallery) onGalleryChange(result.gallery);
     } catch (e: any) {
       alert(e.message || 'Failed to set main picture');
     } finally {
@@ -236,6 +240,11 @@ export default function ToolDetailAdminPanel({
             <X className="w-5 h-5" />
           </button>
         </div>
+        {loginNotice && (
+          <p className="text-sm font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+            {loginNotice}
+          </p>
+        )}
 
         <div>
           <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Main cover picture</label>

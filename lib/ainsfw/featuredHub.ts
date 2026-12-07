@@ -6,8 +6,9 @@ export const AINSFW_FEATURED_ROTATING_COUNT = 3;
 /** Shown in the 3 rotating spots while this booking is still featured. */
 export const AINSFW_FEATURED_MUST_SHOW_SLUG = 'ai-smut-writer-ai-chat';
 
-/** Paid condition: Xmode stays in slot 1 through 13 Dec 2026 (30 days from 13 Nov 2026). */
+/** Paid condition: Xmode owns slot 1 through 13 Dec 2026, shared turn-about with MyStepFrog. */
 export const AINSFW_FEATURED_PINNED_SLUG = 'xmode-ai-nsfw-image-generator';
+export const AINSFW_FEATURED_PIN_PARTNER_SLUG = 'mystepfrog-ai-porn-generator';
 export const AINSFW_FEATURED_PINNED_UNTIL = Date.parse('2026-12-13T23:59:59.000Z');
 
 /** House listing. Kept out of the paid featured seats. */
@@ -57,13 +58,21 @@ export function pickFeaturedHubWindow(activeSlugs: string[], now = Date.now()): 
   }
 
   const pinOn = now < AINSFW_FEATURED_PINNED_UNTIL;
-  const others = pool.filter(
-    (slug) => slug !== AINSFW_FEATURED_PINNED_SLUG && slug !== AINSFW_FEATURED_HOUSE_SLUG,
-  );
   const seed = Math.floor(now / (5 * 60 * 1000));
+  const partnerInPool = pool.includes(AINSFW_FEATURED_PIN_PARTNER_SLUG);
+  const slotOne = pinOn && partnerInPool && seed % 2 === 1
+    ? AINSFW_FEATURED_PIN_PARTNER_SLUG
+    : AINSFW_FEATURED_PINNED_SLUG;
+
+  const held = new Set<string>([AINSFW_FEATURED_HOUSE_SLUG]);
+  if (pinOn) {
+    held.add(AINSFW_FEATURED_PINNED_SLUG);
+    if (partnerInPool) held.add(AINSFW_FEATURED_PIN_PARTNER_SLUG);
+  }
+  const others = pool.filter((slug) => !held.has(slug));
 
   if (pinOn) {
-    return [AINSFW_FEATURED_PINNED_SLUG, ...pickRotating(others, AINSFW_FEATURED_ROTATING_COUNT, seed)];
+    return [slotOne, ...pickRotating(others, AINSFW_FEATURED_ROTATING_COUNT, seed)];
   }
 
   const shared = pool.filter((slug) => slug !== AINSFW_FEATURED_HOUSE_SLUG);

@@ -178,6 +178,8 @@ groupSchema.index({ categories: 1, status: 1 });
 groupSchema.index({ featured: 1, featuredOrder: 1 });
 groupSchema.index({ boosted: 1, boostExpiresAt: 1 });
 groupSchema.index({ topGroupSlot: 1 });
+// Top Groups candidate scan sorts approved groups by recent clicks.
+groupSchema.index({ status: 1, weeklyClicks: -1, views: -1 });
 
 // Post/Comment Schema
 export const postSchema = new Schema(
@@ -196,6 +198,8 @@ export const postSchema = new Schema(
   },
   { timestamps: true }
 );
+// Review counts and ratings are looked up by group on every group page.
+postSchema.index({ groupId: 1, status: 1 });
 
 // Report Schema
 export const reportSchema = new Schema(

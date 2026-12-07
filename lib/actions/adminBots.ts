@@ -197,7 +197,7 @@ export async function updateBot(token: string, id: string, data: Record<string, 
   }
 
   revalidateBotPage(bot.slug);
-  if ('topBotSlot' in data || 'topBot' in data || 'boosted' in data) {
+  if ('topBotSlot' in data || 'topBot' in data || 'boosted' in data || 'telegramLink' in data || 'image' in data) {
     revalidateBotsHub();
   }
 

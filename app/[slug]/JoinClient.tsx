@@ -12,6 +12,7 @@ import BookmarkButton from '@/components/BookmarkButton';
 import ShareDropdown from '@/components/ShareDropdown';
 import { categorySlug } from '@/app/groups/constants';
 import { getButtonConfig, trackEntityView } from '@/lib/actions/publicData';
+import { updateBot } from '@/lib/actions/adminBots';
 import { getActiveCampaigns, trackClick as trackCampaignClick } from '@/lib/actions/campaigns';
 import { trackTrendingClick } from '@/lib/actions/onlyfansTracking';
 import { PLACEHOLDER_IMAGE_URL } from '@/lib/placeholder';
@@ -370,12 +371,17 @@ export default function JoinClient({ entity, type, similarGroups = [], initialIs
     setEditSaving(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`/api/admin/groups/${entity._id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ name: editData.name, description: editData.description, image: editData.image, telegramLink: editData.telegramLink }),
-      });
-      if (!res.ok) throw new Error('Failed');
+      const payload = { name: editData.name, description: editData.description, image: editData.image, telegramLink: editData.telegramLink };
+      if (type === 'bot') {
+        await updateBot(token || '', entity._id, payload);
+      } else {
+        const res = await fetch(`/api/admin/groups/${entity._id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error('Failed');
+      }
       setGroupImage(editData.image);
       setEditName(editData.name);
       setEditDescription(editData.description);

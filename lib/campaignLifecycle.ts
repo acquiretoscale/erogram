@@ -70,11 +70,31 @@ export async function expireStaleGroupBoosts(asOf = new Date()): Promise<number>
   return res.modifiedCount ?? 0;
 }
 
-/** Run all expiry sweeps before serving ads or Top Groups/Bots. */
+const EXPIRY_SWEEP_EVERY_MS = 60_000;
+let lastExpirySweep = 0;
+let runningExpirySweep: Promise<void> | null = null;
+
+/**
+ * Run all expiry sweeps before serving ads or Top Groups/Bots.
+ * Runs at most once a minute per server process: it is called from many ad
+ * slots on every page view, and each run is five database writes.
+ */
 export async function enforceAdAndBoostExpiry(asOf = new Date()): Promise<void> {
-  await Promise.all([
+  if (runningExpirySweep) return runningExpirySweep;
+  if (Date.now() - lastExpirySweep < EXPIRY_SWEEP_EVERY_MS) return;
+  lastExpirySweep = Date.now();
+  runningExpirySweep = Promise.all([
     expireStaleCampaigns(asOf),
     expireStaleBotBoosts(asOf),
     expireStaleGroupBoosts(asOf),
-  ]);
+  ])
+    .then(() => undefined)
+    .catch((err) => {
+      lastExpirySweep = 0;
+      console.error('[expiry] sweep failed:', err);
+    })
+    .finally(() => {
+      runningExpirySweep = null;
+    });
+  return runningExpirySweep;
 }

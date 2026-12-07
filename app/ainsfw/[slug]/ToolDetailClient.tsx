@@ -813,7 +813,9 @@ export default function ToolDetailClient({ tool, fullReview, showVerified = fals
     : 0;
   const imageHoverTitle = `${tool.name} - ${tool.category}`;
   const coverPreview =
-    tool.image && (tool.image.startsWith('https://') || tool.image.startsWith('/')) ? tool.image : '';
+    imageSrc && imageSrc !== placeholder && (imageSrc.startsWith('https://') || imageSrc.startsWith('/'))
+      ? imageSrc
+      : '';
   const reviewGallery = tool.slug === 'fapwise-ai-nude-generator'
     ? gallery
     : coverPreview
@@ -1478,7 +1480,11 @@ export default function ToolDetailClient({ tool, fullReview, showVerified = fals
           onGalleryChange={setGallery}
           onFeaturedChange={(url) => setImageSrc(url || placeholder)}
           onDescriptionChange={setDescription}
-          onTryNowUrlChange={setVisitUrl}
+          onTryNowUrlChange={(url) => {
+            const outbound = resolveAinsfwOutbound({ tryNowUrl: url, sourceUrl: tool.sourceUrl });
+            setVisitHref(outbound.href);
+            setSiteLabel(outbound.label);
+          }}
           onVotesChange={(up, down) => setVotes({ up, down })}
           onClose={() => setAdminEdit(false)}
         />

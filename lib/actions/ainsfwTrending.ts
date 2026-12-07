@@ -3,7 +3,7 @@
 import jwt from 'jsonwebtoken';
 import sharp from 'sharp';
 import { randomUUID } from 'crypto';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
 import { uploadToR2 } from '@/lib/r2';
 import connectDB from '@/lib/db/mongodb';
 import { Advertiser, AinsfwTrending, Campaign, User } from '@/lib/models';
@@ -83,12 +83,23 @@ export async function trackAinsfwTrendingClick(_href: string): Promise<void> {
   }
 }
 
-export async function getAinsfwTrending(): Promise<AinsfwTrendingItem[]> {
-  try {
+const TRENDING_CACHE_TAG = 'ainsfw-trending';
+
+const loadAinsfwTrending = unstable_cache(
+  async (): Promise<AinsfwTrendingItem[]> => {
     await connectDB();
     const doc = await AinsfwTrending.findOne({ key: KEY }).lean<{ items?: AinsfwTrendingItem[] }>();
     if (!doc) return DEFAULT_AINSFW_TRENDING;
     return cleanItems(doc.items || []);
+  },
+  ['ainsfw-trending'],
+  { revalidate: 300, tags: [TRENDING_CACHE_TAG] },
+);
+
+/** Cached for 5 minutes; saving in admin clears it right away. */
+export async function getAinsfwTrending(): Promise<AinsfwTrendingItem[]> {
+  try {
+    return await loadAinsfwTrending();
   } catch {
     return DEFAULT_AINSFW_TRENDING;
   }
@@ -103,6 +114,7 @@ export async function saveAinsfwTrending(token: string, raw: AinsfwTrendingItem[
     { $set: { items } },
     { upsert: true, new: true },
   );
+  revalidateTag(TRENDING_CACHE_TAG, { expire: 0 });
   revalidatePath('/ainsfw');
   revalidatePath('/ainsfw/[slug]', 'page');
   revalidatePath('/bots');
