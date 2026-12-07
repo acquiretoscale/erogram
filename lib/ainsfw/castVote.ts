@@ -54,11 +54,12 @@ function refreshVotePages(slug: string) {
     for (const locale of LOCALES) {
       const prefix = locale === 'en' ? '' : `/${locale}`;
       revalidatePath(`${prefix}/ainsfw`);
-      revalidatePath(`${prefix}/ainsfw/${slug}`);
       for (const page of DIRECTORY_PAGES) {
         if (page.kind === 'ainsfw') revalidatePath(`${prefix}/${page.slug}`);
       }
     }
+    // Every tool page and category page under /ainsfw (the cards there show the count too).
+    revalidatePath('/ainsfw/[slug]', 'page');
   } catch {}
 }
 
