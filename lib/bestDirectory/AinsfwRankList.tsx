@@ -21,10 +21,10 @@ function shortText(text: string) {
   return `${slice.slice(0, space > 0 ? space : 120).trimEnd()}…`;
 }
 
-function Arrow({ dir, filled }: { dir: Dir; filled: boolean }) {
+function Chevron({ dir, size = 18 }: { dir: Dir; size?: number }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" aria-hidden>
-      {dir === 'up' ? <path d="M12 4 3 15h6v5h6v-5h6z" /> : <path d="M12 20 3 9h6V4h6v5h6z" />}
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {dir === 'up' ? <path d="M6 15l6-6 6 6" /> : <path d="M6 9l6 6 6-6" />}
     </svg>
   );
 }
@@ -78,20 +78,22 @@ function VoteButtons({ item }: { item: DirectoryRankItem }) {
     }
   };
 
-  const base =
-    'inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border text-[13px] font-bold tabular-nums transition-colors disabled:opacity-60';
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-col items-center gap-1 shrink-0">
       <button
         type="button"
         onClick={() => vote('up')}
         disabled={busy}
         aria-pressed={mine === 'up'}
         aria-label={`Upvote ${item.name}`}
-        className={`${base} ${mine === 'up' ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-gray-200 text-emerald-700 hover:bg-emerald-50'}`}
+        className={`flex flex-col items-center justify-center w-14 h-16 sm:w-16 sm:h-[72px] rounded-xl border-2 transition-all active:scale-95 disabled:opacity-70 ${
+          mine === 'up'
+            ? 'bg-[#c0392f] border-[#c0392f] text-white shadow-[0_6px_16px_-6px_rgba(192,57,47,0.7)]'
+            : 'bg-white border-gray-200 text-gray-700 hover:border-[#c0392f] hover:text-[#c0392f]'
+        }`}
       >
-        <Arrow dir="up" filled={mine === 'up'} />
-        {counts.up.toLocaleString()}
+        <Chevron dir="up" size={20} />
+        <span className="text-[15px] font-extrabold tabular-nums leading-none mt-0.5">{counts.up.toLocaleString()}</span>
       </button>
       <button
         type="button"
@@ -99,12 +101,14 @@ function VoteButtons({ item }: { item: DirectoryRankItem }) {
         disabled={busy}
         aria-pressed={mine === 'down'}
         aria-label={`Downvote ${item.name}`}
-        className={`${base} ${mine === 'down' ? 'bg-gray-700 border-gray-700 text-white' : 'bg-white border-gray-200 text-gray-500 hover:bg-gray-50'}`}
+        className={`inline-flex items-center gap-0.5 h-7 px-2 rounded-lg text-[12px] font-bold tabular-nums transition-colors disabled:opacity-70 ${
+          mine === 'down' ? 'bg-gray-800 text-white' : 'text-gray-400 hover:text-gray-700 hover:bg-gray-100'
+        }`}
       >
-        <Arrow dir="down" filled={mine === 'down'} />
+        <Chevron dir="down" size={14} />
         {counts.down.toLocaleString()}
       </button>
-      {note ? <span className="text-[11px] text-red-600">{note}</span> : null}
+      {note ? <span className="max-w-[4.5rem] text-center text-[10px] leading-tight text-red-600">{note}</span> : null}
     </div>
   );
 }
@@ -123,18 +127,23 @@ export default function AinsfwRankList({ items, ctaLabel }: { items: DirectoryRa
               sponsored ? 'ring-2 ring-amber-400 shadow-[0_6px_24px_-10px_rgba(251,191,36,0.6)]' : 'border border-black/[0.06]'
             }`}
           >
-            <div className="flex gap-3">
-              <div className="flex flex-col items-center gap-1.5 shrink-0">
-                <span className={`w-8 text-center text-lg font-black tabular-nums ${sponsored ? 'text-amber-500' : 'text-[#c0392f]'}`}>
-                  {sponsored ? '★' : rank}
+            <div className="flex items-start gap-3 sm:gap-4">
+              <Link
+                href={item.href}
+                className="relative block shrink-0 w-20 h-20 sm:w-28 sm:h-28 overflow-hidden rounded-xl bg-gray-100 ring-1 ring-inset ring-black/5"
+              >
+                <FallbackImage src={imageSrc(item.image)} alt={item.name} sizes="(min-width: 640px) 112px, 80px" className="object-cover" priority={index < 4} />
+                <span
+                  className={`absolute top-1 left-1 min-w-[1.5rem] h-6 px-1.5 rounded-md text-[12px] font-black tabular-nums flex items-center justify-center ${
+                    sponsored ? 'bg-amber-400 text-black' : 'bg-black/75 text-white'
+                  }`}
+                >
+                  {sponsored ? '★' : `#${rank}`}
                 </span>
-                <Link href={item.href} className="relative block w-14 h-14 sm:w-16 sm:h-16 overflow-hidden rounded-lg bg-gray-100 ring-1 ring-inset ring-black/5">
-                  <FallbackImage src={imageSrc(item.image)} alt={item.name} sizes="64px" className="object-cover" priority={index < 4} />
-                </Link>
-              </div>
+              </Link>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-[17px] sm:text-lg font-bold leading-tight text-gray-900">
+                  <h2 className="text-[17px] sm:text-xl font-bold leading-tight text-gray-900">
                     <Link href={item.href} className="hover:text-[#c0392f]">{item.name}</Link>
                   </h2>
                   {sponsored ? (
@@ -142,21 +151,19 @@ export default function AinsfwRankList({ items, ctaLabel }: { items: DirectoryRa
                   ) : null}
                 </div>
                 {item.category ? (
-                  <p className="text-[11px] uppercase tracking-[0.12em] text-gray-400 mt-0.5">{item.category}</p>
+                  <p className="text-[11px] uppercase tracking-[0.12em] text-gray-400 mt-0.5 truncate">{item.category}</p>
                 ) : null}
                 {item.description ? (
                   <p className="text-[13px] sm:text-sm text-gray-500 leading-snug mt-1 line-clamp-2">{shortText(item.description)}</p>
                 ) : null}
+                <Link
+                  href={item.href}
+                  className="inline-flex items-center mt-2 text-[12px] font-bold uppercase tracking-wider text-[#c0392f] hover:underline"
+                >
+                  {ctaLabel} →
+                </Link>
               </div>
-            </div>
-            <div className="mt-3 flex items-center justify-between gap-2">
               <VoteButtons item={item} />
-              <Link
-                href={item.href}
-                className="inline-flex items-center h-9 px-3.5 rounded-lg bg-[#c0392f] text-white text-[11px] font-bold uppercase tracking-wider whitespace-nowrap hover:opacity-90"
-              >
-                {ctaLabel} →
-              </Link>
             </div>
           </li>
         );
