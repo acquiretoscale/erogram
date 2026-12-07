@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { slimTools, slimStats } from '@/lib/ainsfw/slimForList';
 import { notFound } from 'next/navigation';
 import connectDB from '@/lib/db/mongodb';
 import { getToolBySlug, getToolsByCategory, AI_NSFW_TOOLS, toolSlug, invertToolSlug, getCategoryBySlug, CATEGORY_SLUGS, getLegacyToolSlugRedirect } from '@/app/ainsfw/data';
@@ -212,13 +213,13 @@ export default async function AINsfwToolPage({ params }: PageProps) {
     return (
       <CategoryClient
         category={category}
-        tools={tools}
-        allStats={allStats}
-        recentTools={recentTools}
-        recentStats={recentStats}
+        tools={slimTools(tools)}
+        allStats={slimStats(allStats)}
+        recentTools={slimTools(recentTools)}
+        recentStats={slimStats(recentStats)}
         featuredHubSlugs={featuredHubSlugs}
-        featuredCatalogTools={featuredCatalogTools}
-        featuredHubStats={featuredHubStats}
+        featuredCatalogTools={slimTools(featuredCatalogTools)}
+        featuredHubStats={slimStats(featuredHubStats)}
         verifiedSlugs={verifiedSlugs}
         topAdCampaigns={topAdCampaigns}
         topBannerCampaigns={topBannerCampaigns}

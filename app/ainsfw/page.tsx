@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { slimTools, slimStats } from '@/lib/ainsfw/slimForList';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AI_NSFW_TOOLS } from './data';
@@ -161,7 +162,7 @@ export async function AINsfwPageView({ page = 1 }: { page?: number }) {
           <Link key={p} href={`/ainsfw/page/${p}`}>{`AI NSFW page ${p}`}</Link>
         ))}
       </nav>
-      <AINsfwClient tools={displayTools} allStats={allStats} featuredSlugs={featuredSlugs} boostFeaturedSlugs={boostFeaturedSlugs} featuredCampaignMap={featuredCampaignMap} topBannerCampaigns={topBannerCampaigns} topAdCampaigns={topAdCampaigns} feedCampaigns={feedCampaigns} paginationCurrentPage={currentPage} paginationTotalPages={paginationTotalPages} pageSize={AINSFW_PAGE_SIZE} guideAuthor={guideAuthor} recentTools={recentTools} verifiedSlugs={verifiedSlugs} featuredHubSlugs={featuredHubSlugs} categoryOptions={categoryOptions} trendingTools={trendingTools} />
+      <AINsfwClient tools={slimTools(displayTools)} allStats={slimStats(allStats)} featuredSlugs={featuredSlugs} boostFeaturedSlugs={boostFeaturedSlugs} featuredCampaignMap={featuredCampaignMap} topBannerCampaigns={topBannerCampaigns} topAdCampaigns={topAdCampaigns} feedCampaigns={feedCampaigns} paginationCurrentPage={currentPage} paginationTotalPages={paginationTotalPages} pageSize={AINSFW_PAGE_SIZE} guideAuthor={guideAuthor} recentTools={slimTools(recentTools)} verifiedSlugs={verifiedSlugs} featuredHubSlugs={featuredHubSlugs} categoryOptions={categoryOptions} trendingTools={trendingTools} />
     </>
   );
 }
