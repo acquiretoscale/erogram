@@ -3,7 +3,8 @@ import { SEARCH_SITEMAP_URL } from '@/lib/seo/publicOrigins';
 
 export default function robots(): MetadataRoute.Robots {
 
-  const commonDisallow = ['/admin', '/advert', '/api', '/_next/static/', '/advertise', '/promo'];
+  // /_next/static/ (our CSS + JS) must stay crawlable so Google and Bing can render pages.
+  const commonDisallow = ['/admin', '/advert', '/api', '/advertise', '/promo'];
 
   return {
     rules: [
