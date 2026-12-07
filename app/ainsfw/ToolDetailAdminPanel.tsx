@@ -88,6 +88,10 @@ export default function ToolDetailAdminPanel({
     adminLoadToolEditor(token(), tool.slug)
       .then((editor) => {
         if (cancelled) return;
+        if ('error' in editor) {
+          setLoginNotice(editor.error);
+          return;
+        }
         if (editor.categories.length) setCategories(editor.categories.slice(0, 6));
         setCtaText(editor.ctaText || '');
         setFeaturedDuration(editor.featuredDuration || 'off');
@@ -123,6 +127,10 @@ export default function ToolDetailAdminPanel({
         imageOverride: cover,
         ...(editorReady ? { categories, ctaText, featuredDuration, reviewIntro, reviewBlocks, verified } : {}),
       });
+      if ('error' in result) {
+        alert(result.error);
+        return;
+      }
       onDescriptionChange(description);
       onTryNowUrlChange(tryNowUrl.trim());
       onVotesChange(result.upvotes, result.downvotes);
@@ -242,7 +250,13 @@ export default function ToolDetailAdminPanel({
         </div>
         {loginNotice && (
           <p className="text-sm font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
-            {loginNotice}
+            {loginNotice}{' '}
+            <a
+              href={`/login?redirect=${encodeURIComponent(`/ainsfw/${tool.slug}?edit=1`)}`}
+              className="underline text-white"
+            >
+              Log in again
+            </a>
           </p>
         )}
 
