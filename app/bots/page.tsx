@@ -8,7 +8,7 @@ import { getActiveCampaigns, getActiveFeedCampaigns } from '@/lib/actions/campai
 import { enforceAdAndBoostExpiry } from '@/lib/campaignLifecycle';
 import { getAllBotStats } from '@/lib/actions/botVotes';
 import { getAinsfwTrending } from '@/lib/actions/ainsfwTrending';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { getDictionary, LOCALES, localePath } from '@/lib/i18n';
 import { BOTS_FEED_PAGE_SIZE } from './constants';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
@@ -20,7 +20,7 @@ export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const pathname = await getPathname();
+  const pathname: string = '/bots';
   const dict = await getDictionary(locale);
 
   const alternates = buildMetadataAlternates(pathname, locale);

@@ -6,7 +6,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import { getActiveCampaigns } from '@/lib/actions/campaigns';
 import { getPublishedBlogArticles } from '@/lib/actions/blog';
 import { Group, Bot, OnlyFansCreator, User } from '@/lib/models';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { getDictionary } from '@/lib/i18n';
 import { OF_CATEGORIES } from '@/app/ofsearch/constants';
 import { AI_NSFW_TOOLS } from '@/app/ainsfw/data';
@@ -30,7 +30,7 @@ const OF_CREATORS_BASE = 1_813_055;
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const pathname = await getPathname();
+  const pathname = '/';
   const dict = await getDictionary(locale);
   const m = dict.meta || {};
 

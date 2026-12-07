@@ -8,7 +8,7 @@ import {
   type CreatorProfile,
 } from '@/lib/actions/ofCreatorProfile';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { ofCreatorProfileUrl } from '@/lib/ofsearch/creatorUrls';
 import { getCreatorRankingPages } from '@/lib/tags/creatorMatch';
 import { getBestOfPreviewAvatars } from '@/lib/actions/bestOfCreators';
@@ -27,7 +27,7 @@ export async function generateCreatorProfileMetadata(
   const creator = await getCreatorByProfileSegment(profileSegment);
   if (!creator) return null;
 
-  const pathname = await getPathname();
+  const pathname = canonicalPath || ofCreatorProfileUrl(creator.username);
   const alternates = buildMetadataAlternates(pathname, locale);
   const pageUrl = alternates?.canonical?.toString() || creatorCanonicalUrl(creator, canonicalPath);
   const name = creator.name;

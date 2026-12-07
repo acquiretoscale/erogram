@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { getFreeMajorSubCategories } from '@/lib/onlyfans/freeMajorCategories';
 import { buildBestFreeArticleRanking } from '@/lib/onlyfans/bestFreeArticle/buildRanking';
 import { bestFreeArticleCopy } from '@/lib/onlyfans/bestFreeArticle/copy';
@@ -15,7 +15,7 @@ const PAGE_DESCRIPTION =
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const pathname = await getPathname();
+  const pathname = '/ofsearch/best';
   const title = `${PAGE_TITLE}`;
   const description = PAGE_DESCRIPTION;
   const alternates = buildMetadataAlternates(pathname, locale);

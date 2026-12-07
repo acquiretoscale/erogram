@@ -20,7 +20,7 @@ import { getAuthorBySlug } from '@/lib/actions/authors';
 import { getAinsfwCategoryMeta, getAinsfwMetaDescription, getAinsfwMetaTitle } from '@/lib/ainsfw/metaDescriptions';
 import { pickTagHashtagAlt } from '@/lib/ainsfw/imageAlt';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 
 // Pre-built at deploy (generateStaticParams below) + background refresh every
 // 5 minutes (ISR): stable server HTML for Google, fresh stats/ads for users.
@@ -105,7 +105,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const locale = await getLocale();
-  const pathname = await getPathname();
+  const pathname = `/ainsfw/${slug}`;
 
   // Category page
   const category = getCategoryBySlug(slug);

@@ -4,10 +4,10 @@ import Script from "next/script";
 import "./globals.css";
 import LayoutWrapper from "@/components/LayoutWrapper";
 import ClarityScript from "@/components/ClarityScript";
-import { getLocale, getPathname } from "@/lib/i18n/server";
+import { getLocale } from "@/lib/i18n/server";
 import { getDictionary, LocaleProvider } from "@/lib/i18n";
 import { LOCALE_HREFLANG, DEFAULT_LOCALE } from "@/lib/i18n/config";
-import { buildSocialMeta, buildMetadataAlternates } from "@/lib/seo/socialMeta";
+import { buildSocialMeta } from "@/lib/seo/socialMeta";
 import { getPublicActiveVisitors } from "@/lib/stats/liveVisitors";
 import { LiveVisitorProvider } from "@/components/LiveVisitorSeed";
 
@@ -50,19 +50,19 @@ const baloo2 = Baloo_2({
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://erogramx.com';
-const canonicalBase = 'https://erogramx.com';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const pathname = await getPathname();
   const dict = await getDictionary(locale);
   const m = dict.meta || {};
 
   const title = m.homeTitle || "Best Porn Telegram Groups, Bots, VR, Porn sites & AI Tools (2026)";
   const description = m.homeDesc || "Find and explore the best Telegram groups from around the world. Connect with communities that match your interests.";
 
-  const alternates = buildMetadataAlternates(pathname, locale);
-  const canonical = alternates?.canonical?.toString() || canonicalBase;
+  // './' = this page's own URL. Next fills it in per route, so the layout
+  // no longer reads request headers (that made every page skip the cache).
+  const alternates = { canonical: './' };
+  const canonical = './';
 
   return {
     title: { default: title, template: "%s | EROGRAMX.com" },
@@ -110,7 +110,6 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
-  const pathname = await getPathname();
   const dict = await getDictionary(locale);
   const liveVisitors = await getPublicActiveVisitors().catch(() => 0);
 
@@ -151,7 +150,7 @@ export default async function RootLayout({
 
         <ClarityScript />
 
-        <LocaleProvider locale={locale} dict={dict} publicPathname={pathname}>
+        <LocaleProvider locale={locale} dict={dict}>
           <LiveVisitorProvider count={liveVisitors}>
             <LayoutWrapper>
               {children}

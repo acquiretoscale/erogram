@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { getDictionary } from '@/lib/i18n';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
 import { BEST_AI_NSFW_TOOL_PAGES, getToolsForBestAiPage } from '@/lib/bestAiNsfwTools/pages';
@@ -15,7 +15,7 @@ const INDEX_DESC =
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const pathname = await getPathname();
+  const pathname = '/best-ai-nsfw-tools';
   const alternates = buildMetadataAlternates(pathname, locale);
   const canonical = alternates?.canonical?.toString() || `${canonicalBase}${pathname}`;
   return {

@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { getDictionary, LOCALES, localePath } from '@/lib/i18n';
 import AboutClient from './AboutClient';
 import { buildSocialMeta, CANONICAL_BASE } from '@/lib/seo/socialMeta';
@@ -8,7 +8,7 @@ const canonicalBase = CANONICAL_BASE;
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const pathname = await getPathname();
+  const pathname = '/about';
   const dict = await getDictionary(locale);
 
   const canonical = `${canonicalBase}${pathname}`;

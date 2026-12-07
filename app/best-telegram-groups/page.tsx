@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import { visibleCategories, categorySlug } from '@/app/groups/constants';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { getDictionary, LOCALES, localePath } from '@/lib/i18n';
 
 import connectDB from '@/lib/db/mongodb';
@@ -15,7 +15,7 @@ const canonicalBase = CANONICAL_BASE;
 
 export async function generateMetadata(): Promise<Metadata> {
     const locale = await getLocale();
-    const pathname = await getPathname();
+    const pathname = '/best-telegram-groups';
     const dict = await getDictionary(locale);
     const alternates = buildMetadataAlternates(pathname, locale);
     const canonical = alternates?.canonical?.toString() || `${CANONICAL_BASE}${pathname}`;

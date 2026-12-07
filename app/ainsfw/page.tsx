@@ -5,7 +5,7 @@ import { AI_NSFW_TOOLS } from './data';
 import AINsfwClient from './AINsfwClient';
 import { AINSFW_PAGE_SIZE } from './constants';
 import { pickRecentTools } from './recentCategoryTools';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { getDictionary } from '@/lib/i18n';
 import { getAllToolStats, getFeaturedTools, getBoostFeaturedSlugs, getApprovedSubmissions } from '@/lib/actions/ainsfw';
 import { getActiveCampaigns, getPlacementFeedCampaigns, getActiveFeedCampaigns } from '@/lib/actions/campaigns';
@@ -25,7 +25,7 @@ export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const pathname = await getPathname();
+  const pathname = '/ainsfw';
   const dict = await getDictionary(locale);
 
   const alternates = buildMetadataAlternates(pathname, locale);

@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { getDictionary, type Locale } from '@/lib/i18n';
 import { getBestAiToolMetaDescription } from '@/lib/bestAiNsfwTools/metaDescriptions';
 import {
@@ -38,8 +38,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const locale = await getLocale();
-  const pathname = await getPathname();
   const { category } = await params;
+  const pathname = `/best-ai-nsfw-tools/${category}`;
   const cryptoPage = cryptoPageFromSlug(category);
   if (cryptoPage) {
     const alternates = buildMetadataAlternates(pathname, locale);
