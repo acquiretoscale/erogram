@@ -9,8 +9,10 @@ const uri = process.env.MONGODB_URI;
 const options: mongoose.ConnectOptions = {
   family: 4,
   maxPoolSize: 50,
-  minPoolSize: 0,
-  maxIdleTimeMS: 10000,
+  // Keep a few connections warm: reopening one to the remote database costs
+  // several hundred ms, and the old 10s idle timeout closed them constantly.
+  minPoolSize: 2,
+  maxIdleTimeMS: 300000,
   serverSelectionTimeoutMS: 8000,
   connectTimeoutMS: 8000,
   socketTimeoutMS: 20000,

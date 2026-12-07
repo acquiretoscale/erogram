@@ -18,6 +18,7 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  preload: false, // only download on pages that use it
   subsets: ["latin"],
 });
 
@@ -30,6 +31,7 @@ const interTight = Inter_Tight({
 // Condensed black display font — hero title on homepage.
 const bebasNeue = Bebas_Neue({
   variable: "--font-bebas",
+  preload: false, // only download on pages that use it
   subsets: ["latin"],
   weight: "400",
 });
@@ -37,6 +39,7 @@ const bebasNeue = Bebas_Neue({
 // Wide heavy grotesque (Arial Black Italic vibe) — ainsfw futuristic headlines + logo.
 const archivo = Archivo({
   variable: "--font-archivo",
+  preload: false, // only download on pages that use it
   subsets: ["latin"],
   weight: ["800", "900"],
   style: ["normal", "italic"],
@@ -45,6 +48,7 @@ const archivo = Archivo({
 // Rounded heavy display font — used (for now) only on the home page hero test.
 const baloo2 = Baloo_2({
   variable: "--font-baloo",
+  preload: false, // only download on pages that use it
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],
 });
