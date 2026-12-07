@@ -9,6 +9,7 @@ import { AINsfwSubmission } from '@/lib/models';
 import type { AINsfwTool, AINsfwToolCategory } from '@/app/ainsfw/types';
 import ToolDetailClient from '@/app/ainsfw/[slug]/ToolDetailClient';
 import { getFullReview, getVerifiedSlugs, isPaidClientTool } from '@/app/ainsfw/fullReviews';
+import { addedSinceDofollowCutoff } from '@/lib/ainsfw/listingFollow';
 import { getListingBlocks } from '@/app/ainsfw/listingBlocks';
 import { getToolStats, getAllToolStats, getApprovedSubmissions } from '@/lib/actions/ainsfw';
 import { getAinsfwTrending } from '@/lib/actions/ainsfwTrending';
@@ -53,6 +54,8 @@ function mapSubmissionToTool(d: {
   metaTitle?: string;
   metaDescription?: string;
   dofollow?: boolean;
+  createdAt?: Date | string;
+  paidAt?: Date | string;
 }): AINsfwTool {
   return {
     slug: d.slug || toolSlug(d.category, d.name),
@@ -75,6 +78,7 @@ function mapSubmissionToTool(d: {
     metaTitle: d.metaTitle || '',
     metaDescription: d.metaDescription || '',
     dofollow: !!d.dofollow,
+    createdAt: d.paidAt || d.createdAt ? new Date((d.paidAt || d.createdAt) as string).toISOString() : undefined,
   };
 }
 
@@ -380,7 +384,7 @@ export default async function AINsfwToolPage({ params }: PageProps) {
         topAdCampaigns={topAdCampaigns}
         browseCategories={browseCategories}
         topBannerCampaigns={topBannerCampaigns}
-        visitRel={isPaidClientTool(aiTool.slug) || aiTool.dofollow ? 'noopener noreferrer' : 'nofollow noopener noreferrer'}
+        visitRel={isPaidClientTool(aiTool.slug) || aiTool.dofollow || addedSinceDofollowCutoff(aiTool.createdAt) ? 'noopener noreferrer' : 'nofollow noopener noreferrer'}
       />
     </>
   );
