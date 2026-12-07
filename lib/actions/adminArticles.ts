@@ -6,7 +6,7 @@ import connectDB from '@/lib/db/mongodb';
 import { User, Article, Advertiser } from '@/lib/models';
 import { slugify } from '@/lib/utils/slugify';
 import { pingIndexNow } from '@/lib/utils/indexNow';
-import { isPublisherToken } from '@/lib/auth/publisherAccess';
+import { canPublishToken } from '@/lib/auth/publisherAccess';
 import { uploadToR2, isR2Configured } from '@/lib/r2';
 import sharp from 'sharp';
 
@@ -27,7 +27,7 @@ async function authenticateAdmin(token: string) {
 
 async function requireEditor(token: string) {
   if (!token) throw new Error('Unauthorized');
-  if (isPublisherToken(token)) return;
+  if (await canPublishToken(token)) return;
   const admin = await authenticateAdmin(token);
   if (!admin) throw new Error('Unauthorized');
 }

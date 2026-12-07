@@ -9,6 +9,7 @@ import { AINsfwSubmission } from '@/lib/models';
 import type { AINsfwTool, AINsfwToolCategory } from '@/app/ainsfw/types';
 import ToolDetailClient from '@/app/ainsfw/[slug]/ToolDetailClient';
 import { getFullReview, getVerifiedSlugs, isPaidClientTool } from '@/app/ainsfw/fullReviews';
+import { addedSinceDofollowCutoff } from '@/lib/ainsfw/listingFollow';
 import { getListingBlocks } from '@/app/ainsfw/listingBlocks';
 import { getToolStats, getAllToolStats, getApprovedSubmissions } from '@/lib/actions/ainsfw';
 import { getAinsfwTrending } from '@/lib/actions/ainsfwTrending';
@@ -18,7 +19,7 @@ import { getPopulatedHubCategories, mergeCategoryPageTools } from '@/lib/ainsfw/
 import { pickRecentCategoryTools, RECENT_POOL_LIMIT } from '@/app/ainsfw/recentCategoryTools';
 import { getAuthorBySlug } from '@/lib/actions/authors';
 import { getAinsfwCategoryMeta, getAinsfwMetaDescription, getAinsfwMetaTitle } from '@/lib/ainsfw/metaDescriptions';
-import { pickTagHashtagAlt } from '@/lib/ainsfw/imageAlt';
+import { pickTagHashtagAlt, toolImageAlt } from '@/lib/ainsfw/imageAlt';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
 import { getLocale, getPathname } from '@/lib/i18n/server';
 
@@ -50,6 +51,11 @@ function mapSubmissionToTool(d: {
   payment?: string[];
   tryNowUrl?: string;
   websiteUrl?: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  dofollow?: boolean;
+  createdAt?: Date | string;
+  paidAt?: Date | string;
 }): AINsfwTool {
   return {
     slug: d.slug || toolSlug(d.category, d.name),
@@ -69,6 +75,10 @@ function mapSubmissionToTool(d: {
     payment: d.payment || [],
     tryNowUrl: d.tryNowUrl || d.websiteUrl || '',
     sourceUrl: d.websiteUrl || '',
+    metaTitle: d.metaTitle || '',
+    metaDescription: d.metaDescription || '',
+    dofollow: !!d.dofollow,
+    createdAt: d.paidAt || d.createdAt ? new Date((d.paidAt || d.createdAt) as string).toISOString() : undefined,
   };
 }
 
@@ -136,10 +146,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const toolImgUrl = aiTool.image.startsWith('http') ? aiTool.image : `${CANONICAL_BASE}${aiTool.image}`;
 
     const customTitle = getAinsfwMetaTitle(aiTool.slug);
-    const title = customTitle ?? `${aiTool.name} Review — Best ${aiTool.category} Tool 2026`;
+    const title = customTitle ?? (aiTool.metaTitle || null) ?? `${aiTool.name} Review — Best ${aiTool.category} Tool 2026`;
 
     const masterDesc = getAinsfwMetaDescription(aiTool.slug);
-    const toolDesc = masterDesc || (aiTool.description ? aiTool.description.slice(0, 157) + (aiTool.description.length > 157 ? '...' : '') : '');
+    const toolDesc = masterDesc || aiTool.metaDescription || (aiTool.description ? aiTool.description.slice(0, 157) + (aiTool.description.length > 157 ? '...' : '') : '');
 
     return {
       title,
@@ -153,7 +163,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         url: toolPageUrl,
         type: 'website',
         image: toolImgUrl,
-        imageAlt: pickTagHashtagAlt(aiTool.tags, 0),
+        imageAlt: toolImageAlt(aiTool, 0),
       }),
     };
   }
@@ -374,6 +384,7 @@ export default async function AINsfwToolPage({ params }: PageProps) {
         topAdCampaigns={topAdCampaigns}
         browseCategories={browseCategories}
         topBannerCampaigns={topBannerCampaigns}
+        visitRel={isPaidClientTool(aiTool.slug) || aiTool.dofollow || addedSinceDofollowCutoff(aiTool.createdAt) ? 'noopener noreferrer' : 'nofollow noopener noreferrer'}
       />
     </>
   );

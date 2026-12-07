@@ -3,7 +3,7 @@
 import jwt from 'jsonwebtoken';
 import connectDB from '@/lib/db/mongodb';
 import { SystemConfig, User } from '@/lib/models';
-import { isPublisherToken } from '@/lib/auth/publisherAccess';
+import { canPublishToken } from '@/lib/auth/publisherAccess';
 import { revalidateAinsfwPublic } from '@/lib/actions/ainsfw';
 import {
   AINSFW_EDITORIAL_PICKS_KEY,
@@ -22,7 +22,7 @@ export async function getEditorialPickSlugs(): Promise<string[]> {
 
 async function requirePicker(token: string) {
   if (!token) throw new Error('Unauthorized');
-  if (isPublisherToken(token)) return;
+  if (await canPublishToken(token)) return;
   const decoded = jwt.verify(token, JWT_SECRET) as { id?: string };
   await connectDB();
   const user = await User.findById(decoded.id).select('isAdmin').lean() as { isAdmin?: boolean } | null;

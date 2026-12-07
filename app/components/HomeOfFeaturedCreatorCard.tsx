@@ -193,7 +193,7 @@ export default function HomeOfFeaturedCreatorCard({
     <a
       href={creator.onlyfansUrl}
       target="_blank"
-      rel="sponsored noopener noreferrer"
+      rel="nofollow noopener noreferrer"
       onClick={onNavigateClick}
       className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white text-left ring-2 ring-[#00AFF0]/40 shadow-[0_8px_28px_-8px_rgba(0,175,240,0.2)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_40px_-6px_rgba(0,175,240,0.35)] hover:ring-[#00AFF0] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00AFF0]/50 no-underline ${
         layout === 'vertical' ? 'min-h-[22rem] sm:min-h-[24rem]' : 'min-h-[280px]'

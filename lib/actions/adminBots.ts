@@ -263,6 +263,7 @@ export async function deleteBot(token: string, id: string) {
   const bot = await Bot.findByIdAndDelete(id);
   if (!bot) throw new Error('Bot not found');
   revalidateBotPage(bot.slug);
+  void pingIndexNow(`https://erogramx.com/${bot.slug}`).catch(() => {});
   return { success: true };
 }
 

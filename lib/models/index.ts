@@ -14,6 +14,10 @@ export const userSchema = new Schema(
     username: { type: String, required: true, unique: true },
     email: { type: String, sparse: true, default: undefined },
     password: { type: String },
+    /** Publisher role: can add/edit listings via the publisher panel. Set in /admin/users. */
+    isPublisher: { type: Boolean, default: false },
+    /** Publisher may publish live. Off = drafts only (an admin approves). */
+    canPublish: { type: Boolean, default: false },
     emailVerified: { type: Boolean, default: false },
     emailVerifyToken: { type: String, default: null },
     emailVerifyTokenExpires: { type: Date, default: null },
@@ -1431,6 +1435,13 @@ const ainsfwSubmissionSchema = new Schema(
     category: { type: String, required: true },
     categories: { type: [String], default: [] },
     vendor: { type: String, default: '' },
+    /** Publisher choice per client deal: keep outbound links dofollow. */
+    dofollow: { type: Boolean, default: false },
+    /** Who saved it (publisher username), for the review page. */
+    createdByName: { type: String, default: '' },
+    /** Optional SEO overrides from the publisher form (blank = auto). */
+    metaTitle: { type: String, default: '' },
+    metaDescription: { type: String, default: '' },
     description: { type: String, required: true },
     image: { type: String, default: '/assets/image.jpg' },
     websiteUrl: { type: String, required: true },
@@ -1585,6 +1596,9 @@ const exploreSiteOverrideSchema = new Schema(
     image: { type: String, default: '' },
     hidden: { type: Boolean, default: false },
     isCustom: { type: Boolean, default: false },
+    /** Publisher choice per client deal: keep the Visit link dofollow. */
+    dofollow: { type: Boolean, default: false },
+    createdByName: { type: String, default: '' },
   },
   { timestamps: true },
 );
@@ -1632,6 +1646,11 @@ const linkExchangePartnerSchema = new Schema(
     hidden: { type: Boolean, default: false },
     /** When set, outbound links for this explore listing stay dofollow (e.g. ikisoda). */
     exploreListingSlug: { type: String, default: '' },
+    /** Partner link on /partners is dofollow unless an admin turns it off. */
+    dofollow: { type: Boolean, default: true },
+    /** Saved by a drafts-only publisher: hidden until approved in Admin > Pending Actions > Drafts. */
+    draft: { type: Boolean, default: false },
+    createdByName: { type: String, default: '' },
   },
   { timestamps: true },
 );

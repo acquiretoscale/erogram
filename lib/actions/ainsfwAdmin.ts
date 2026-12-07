@@ -4,8 +4,9 @@ import jwt from 'jsonwebtoken';
 import sharp from 'sharp';
 import connectDB from '@/lib/db/mongodb';
 import { User, AINsfwToolStats, AINsfwSubmission, Campaign } from '@/lib/models';
-import { adminSetFeatured, revalidateAinsfwPublic } from '@/lib/actions/ainsfw';
-import { isPublisherToken } from '@/lib/auth/publisherAccess';
+import { revalidateAinsfwPublic } from '@/lib/actions/ainsfw';
+import { setToolFeatured } from '@/lib/ainsfw/setToolFeatured';
+import { canPublishToken, isPublisherToken } from '@/lib/auth/publisherAccess';
 import { uploadToR2, isR2Configured, deleteFromR2 } from '@/lib/r2';
 import { AINSFW_GALLERY } from '@/app/ainsfw/galleryMap';
 import { resolveGallery, type ToolContentFields } from '@/lib/ainsfw/toolContent';
@@ -13,7 +14,7 @@ import { invertToolSlug } from '@/app/ainsfw/data';
 import { toolHasLongFormReview } from '@/app/ainsfw/fullReviews';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default_jwt_secret';
-const JPG_QUALITY = 95;
+const WEBP_QUALITY = 82;
 
 function statsSlugQuery(slug: string): string | { $in: string[] } {
   const alt = invertToolSlug(slug);
@@ -33,11 +34,21 @@ function readUserId(token: string): string {
 }
 
 async function requireAdmin(token: string) {
-  if (isPublisherToken(token)) return;
+  if (await canPublishToken(token)) return;
   const id = readUserId(token);
   await connectDB();
   const user = await User.findById(id).select('isAdmin').lean() as { isAdmin?: boolean } | null;
   if (!user?.isAdmin) throw new Error('This account is not an admin.');
+}
+
+/** Photos: full editors, or any publisher adding photos to a draft that is not live yet. */
+async function requirePhotoEditor(token: string, slug: string) {
+  if (await canPublishToken(token)) return;
+  if (await isPublisherToken(token)) {
+    const draft = await AINsfwSubmission.findOne({ slug, status: 'pending', unlisted: true }).select('_id').lean();
+    if (draft) return;
+  }
+  await requireAdmin(token);
 }
 
 function slugKey(slug: string): string | { $in: string[] } {
@@ -85,7 +96,7 @@ async function optimizeImage(buf: Buffer): Promise<Buffer> {
   const width = meta.width && meta.width > 1200 ? 1200 : meta.width;
   return sharp(buf)
     .resize(width, undefined, { withoutEnlargement: true })
-    .jpeg({ quality: JPG_QUALITY, mozjpeg: true })
+    .webp({ quality: WEBP_QUALITY })
     .toBuffer();
 }
 
@@ -245,7 +256,7 @@ export async function adminSaveToolContent(
 
   if (data.featuredDuration) {
     const on = data.featuredDuration !== 'off';
-    await adminSetFeatured(key, on);
+    await setToolFeatured(key, on);
     const fresh = await AINsfwToolStats.findOne({ slug: key }).select('campaignId').lean() as { campaignId?: unknown } | null;
     if (fresh?.campaignId) {
       const end = data.featuredDuration === 'lifetime' || data.featuredDuration === 'off'
@@ -273,7 +284,7 @@ export async function adminUploadToolGalleryImage(
   slug: string,
   formData: FormData,
 ): Promise<{ url: string; gallery: string[] } | { error: string }> {
-  await requireAdmin(token);
+  await requirePhotoEditor(token, slug);
   const file = formData.get('file') as File | null;
   if (!file || file.size === 0) return { error: 'No file uploaded' };
   if (!isR2Configured()) return { error: 'R2 not configured' };
@@ -284,8 +295,8 @@ export async function adminUploadToolGalleryImage(
   const buf = Buffer.from(await file.arrayBuffer());
   const optimized = await optimizeImage(buf);
   const cacheBust = Date.now().toString(36);
-  const r2Key = `ainsfw/gallery/${slug.replace(/[^a-z0-9-]/gi, '')}-${cacheBust}.jpg`;
-  const url = await uploadToR2(optimized, r2Key, 'image/jpeg');
+  const r2Key = `ainsfw/gallery/${slug.replace(/[^a-z0-9-]/gi, '')}-${cacheBust}.webp`;
+  const url = await uploadToR2(optimized, r2Key, 'image/webp');
   const gallery = [...current, url];
 
   await AINsfwToolStats.findOneAndUpdate(
@@ -363,7 +374,7 @@ export async function adminUploadToolCoverImage(
   slug: string,
   formData: FormData,
 ): Promise<{ imageOverride: string } | { error: string }> {
-  await requireAdmin(token);
+  await requirePhotoEditor(token, slug);
   const file = formData.get('file') as File | null;
   if (!file || file.size === 0) return { error: 'No file uploaded' };
   if (!isR2Configured()) return { error: 'R2 not configured' };
@@ -374,8 +385,8 @@ export async function adminUploadToolCoverImage(
   const buf = Buffer.from(await file.arrayBuffer());
   const optimized = await optimizeImage(buf);
   const cacheBust = Date.now().toString(36);
-  const r2Key = `ainsfw/cover/${slug.replace(/[^a-z0-9-]/gi, '')}-${cacheBust}.jpg`;
-  const url = await uploadToR2(optimized, r2Key, 'image/jpeg');
+  const r2Key = `ainsfw/cover/${slug.replace(/[^a-z0-9-]/gi, '')}-${cacheBust}.webp`;
+  const url = await uploadToR2(optimized, r2Key, 'image/webp');
 
   await AINsfwToolStats.findOneAndUpdate(
     { slug: key },

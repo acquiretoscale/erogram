@@ -6,9 +6,11 @@ import Link from 'next/link';
 import PendingBotsTab from '../components/PendingBotsTab';
 import ReviewsTab from '../components/ReviewsTab';
 import ReportsTab from '../components/ReportsTab';
-import { Bot, MessageSquareWarning, Flag } from 'lucide-react';
+import DraftsReviewTab from '../components/DraftsReviewTab';
+import { Bot, MessageSquareWarning, Flag, FilePen } from 'lucide-react';
 
 const SECTIONS = [
+  { id: 'drafts',  label: 'Drafts',       icon: FilePen,              color: '#22c55e' },
   { id: 'bots',    label: 'Pending Bots', icon: Bot,                 color: '#7c3aed' },
   { id: 'reviews', label: 'Comments & Reviews', icon: MessageSquareWarning, color: '#0284c7' },
   { id: 'reports', label: 'Reports',      icon: Flag,                 color: '#ef4444' },
@@ -17,8 +19,8 @@ const SECTIONS = [
 type SectionId = typeof SECTIONS[number]['id'];
 
 export default function PendingActionsPage() {
-  const [active, setActive] = useState<SectionId>('bots');
-  const [counts, setCounts] = useState({ bots: 0, reviews: 0, reports: 0, ainsfw: 0 });
+  const [active, setActive] = useState<SectionId>('drafts');
+  const [counts, setCounts] = useState({ drafts: 0, bots: 0, reviews: 0, reports: 0, ainsfw: 0 });
 
   useEffect(() => {
     const fetchCounts = async () => {
@@ -26,7 +28,7 @@ export default function PendingActionsPage() {
         const token = localStorage.getItem('token');
         if (!token) return;
         const data = await getPendingCounts(token);
-        setCounts({ bots: data.bots || 0, reviews: data.reviews || 0, reports: data.reports || 0, ainsfw: data.ainsfw || 0 });
+        setCounts((prev) => ({ ...prev, bots: data.bots || 0, reviews: data.reviews || 0, reports: data.reports || 0, ainsfw: data.ainsfw || 0 }));
       } catch {}
     };
     fetchCounts();
@@ -87,6 +89,7 @@ export default function PendingActionsPage() {
 
       {/* Content */}
       <div>
+        {active === 'drafts' && <DraftsReviewTab />}
         {active === 'bots' && <PendingBotsTab />}
         {active === 'reviews' && <ReviewsTab />}
         {active === 'reports' && <ReportsTab />}

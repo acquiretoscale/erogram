@@ -63,7 +63,7 @@ export default function AINsfwTab() {
   const fetchSubs = useCallback(async () => {
     setSubsLoading(true);
     try {
-      const data = await getAdminSubmissions();
+      const data = await getAdminSubmissions(localStorage.getItem('token') || '');
       setSubs(data);
     } catch {
       showToast('Failed to load submissions');
@@ -94,7 +94,7 @@ export default function AINsfwTab() {
   const fetchStats = useCallback(async (slugs: string[]) => {
     setLoading(true);
     try {
-      const data = await getAllToolStatsAdmin(slugs);
+      const data = await getAllToolStatsAdmin(localStorage.getItem('token') || '', slugs);
       setStats((prev) => ({ ...prev, ...data }));
     } catch {
       showToast('Failed to load stats');
@@ -124,7 +124,7 @@ export default function AINsfwTab() {
     if (!editSub) return;
     setSubSaving(true);
     try {
-      const result = await adminUpdateSubmission(editSub._id, {
+      const result = await adminUpdateSubmission(localStorage.getItem('token') || '', editSub._id, {
         description: editSubDesc,
         tryNowUrl: editSubUrl,
         status: editSubStatus,
@@ -152,7 +152,7 @@ export default function AINsfwTab() {
     if (!confirm(msg)) return;
     setApprovingId(sub._id);
     try {
-      const result = await adminApprovePaidAinsfwListing(sub._id);
+      const result = await adminApprovePaidAinsfwListing(localStorage.getItem('token') || '', sub._id);
       if (result) {
         setSubs((prev) => prev.map((s) => (s._id === result._id ? result : s)));
         showToast(`Approved ${result.name}`);
@@ -202,7 +202,7 @@ export default function AINsfwTab() {
     if (!editSlug) return;
     setSaving(editSlug);
     try {
-      const result = await adminSetToolVotes(editSlug, editUp, editDown, editUrl);
+      const result = await adminSetToolVotes(localStorage.getItem('token') || '', editSlug, editUp, editDown, editUrl);
       setStats((prev) => ({
         ...prev,
         [editSlug]: {
@@ -225,7 +225,7 @@ export default function AINsfwTab() {
     const current = getStats(slug).featured;
     setSaving(slug);
     try {
-      const newVal = await adminSetFeatured(slug, !current);
+      const newVal = await adminSetFeatured(localStorage.getItem('token') || '', slug, !current);
       setStats((prev) => ({
         ...prev,
         [slug]: { ...getStats(slug), featured: newVal },

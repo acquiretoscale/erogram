@@ -12,7 +12,7 @@ import BookmarkButton from '@/components/BookmarkButton';
 import ShareDropdown from '@/components/ShareDropdown';
 import { categorySlug } from '@/app/groups/constants';
 import { getButtonConfig, trackEntityView } from '@/lib/actions/publicData';
-import { updateBot } from '@/lib/actions/adminBots';
+import { deleteBot, updateBot } from '@/lib/actions/adminBots';
 import { getActiveCampaigns, trackClick as trackCampaignClick } from '@/lib/actions/campaigns';
 import { trackTrendingClick } from '@/lib/actions/onlyfansTracking';
 import { PLACEHOLDER_IMAGE_URL } from '@/lib/placeholder';
@@ -389,6 +389,24 @@ export default function JoinClient({ entity, type, similarGroups = [], initialIs
       setShowEdit(false);
     } catch { alert('Failed to save'); }
     finally { setEditSaving(false); }
+  };
+
+  const handleEditDelete = async () => {
+    if (!confirm(`Delete "${editData.name || entity.name}" permanently? This cannot be undone.`)) return;
+    setEditSaving(true);
+    try {
+      const token = localStorage.getItem('token') || '';
+      if (type === 'bot') {
+        await deleteBot(token, entity._id);
+      } else {
+        const res = await fetch(`/api/admin/groups/${entity._id}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error('Failed');
+      }
+      window.location.href = type === 'bot' ? '/bots' : '/groups';
+    } catch { alert('Failed to delete'); setEditSaving(false); }
   };
 
   const encodedCountry = encodeURIComponent(entity.country || '');
@@ -1368,6 +1386,7 @@ export default function JoinClient({ entity, type, similarGroups = [], initialIs
                 </div>
               </div>
               <div className="p-5 border-t border-white/10 flex justify-end gap-3">
+                <button onClick={handleEditDelete} disabled={editSaving} className="mr-auto px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-sm font-semibold disabled:opacity-50 transition-colors">Delete</button>
                 <button onClick={() => setShowEdit(false)} className="px-4 py-2 text-sm text-[#999] hover:text-white transition-colors">Cancel</button>
                 <button
                   onClick={handleEditSave}

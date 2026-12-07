@@ -253,11 +253,13 @@ export default function UsersTab() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <select
-                                                        value={editFormData.isAdmin ? 'admin' : 'user'}
-                                                        onChange={(e) => setEditFormData({ ...editFormData, isAdmin: e.target.value === 'admin' })}
+                                                        value={editFormData.isAdmin ? 'admin' : editFormData.isPublisher ? (editFormData.canPublish ? 'publisher-live' : 'publisher') : 'user'}
+                                                        onChange={(e) => setEditFormData({ ...editFormData, isAdmin: e.target.value === 'admin', isPublisher: e.target.value.startsWith('publisher'), canPublish: e.target.value === 'publisher-live' })}
                                                         className="w-full p-2 bg-[#1a1a1a] border border-white/10 rounded-lg text-white outline-none focus:border-[#b31b1b]"
                                                     >
                                                         <option value="user">User</option>
+                                                        <option value="publisher">Publisher (drafts only)</option>
+                                                        <option value="publisher-live">Publisher (can publish)</option>
                                                         <option value="admin">Admin</option>
                                                     </select>
                                                 </td>
@@ -300,9 +302,11 @@ export default function UsersTab() {
                                                 <td className="px-6 py-4">
                                                     <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${user.isAdmin
                                                             ? 'bg-red-500/10 text-red-400 border-red-500/20'
+                                                            : user.isPublisher
+                                                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                                                             : 'bg-blue-500/10 text-blue-400 border-blue-500/20'
                                                         }`}>
-                                                        {user.isAdmin ? 'Admin' : 'User'}
+                                                        {user.isAdmin ? 'Admin' : user.isPublisher ? (user.canPublish ? 'Publisher (live)' : 'Publisher (drafts)') : 'User'}
                                                     </span>
                                                 </td>
                                                 <td className="px-6 py-4">

@@ -4,7 +4,6 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import connectDB from '@/lib/db/mongodb';
 import { User } from '@/lib/models';
-import { matchPublisherLogin, signPublisherToken } from '@/lib/auth/publisherAccess';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default_jwt_secret';
 
@@ -15,18 +14,6 @@ export async function loginWithEmail(email: string, password: string) {
     return { ok: false as const, error: 'Email and password required.' };
   }
 
-  if (matchPublisherLogin(cleanEmail, cleanPassword)) {
-    return {
-      ok: true as const,
-      token: signPublisherToken(),
-      username: 'Demopublisher',
-      isAdmin: false,
-      isPublisher: true,
-      firstName: null,
-      photoUrl: null,
-      isNewUser: false,
-    };
-  }
 
   await connectDB();
   const user = await User.findOne({ email: cleanEmail });
@@ -45,13 +32,13 @@ export async function loginWithEmail(email: string, password: string) {
 
   const token = jwt.sign({ id: user._id, isAdmin: user.isAdmin }, JWT_SECRET, { expiresIn: '7d' });
 
-  const publisher = matchPublisherLogin(cleanEmail, cleanPassword);
   return {
     ok: true as const,
     token,
     username: user.username,
     isAdmin: !!user.isAdmin,
-    isPublisher: publisher,
+    isPublisher: !!user.isPublisher,
+    canPublish: !!user.isAdmin || !!user.canPublish,
     firstName: user.firstName || null,
     photoUrl: user.photoUrl || null,
     isNewUser: false,

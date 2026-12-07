@@ -37,7 +37,7 @@ export default function AinsfwHubVideoBanner({
       <a
         href={href}
         target="_blank"
-        rel="sponsored noopener noreferrer"
+        rel="nofollow noopener noreferrer"
         className={paired ? 'block w-full cursor-pointer' : `mx-auto block w-full cursor-pointer md:w-auto ${large ? 'md:max-w-[75vw]' : 'md:max-w-[50vw]'}`}
       >
         <video

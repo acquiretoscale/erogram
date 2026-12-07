@@ -17,6 +17,9 @@ type Props = {
 export default function PartnersClient({ partners: initialPartners }: Props) {
   const [partners, setPartners] = useState(initialPartners);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [canAdd, setCanAdd] = useState(false);
+  const [dofollow, setDofollow] = useState(true);
+  const [notice, setNotice] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -41,6 +44,7 @@ export default function PartnersClient({ partners: initialPartners }: Props) {
     fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
+        if (data?.isAdmin || data?.isPublisher) setCanAdd(true);
         if (data?.isAdmin) {
           setIsAdmin(true);
           localStorage.setItem('isAdmin', 'true');
@@ -61,7 +65,7 @@ export default function PartnersClient({ partners: initialPartners }: Props) {
   const uploadLogo = async (file: File) => {
     const token = localStorage.getItem('token');
     if (!token) {
-      setError('Log in as admin to upload a logo.');
+      setError('Log in to upload a logo.');
       return;
     }
     const hint = name.trim();
@@ -108,7 +112,14 @@ export default function PartnersClient({ partners: initialPartners }: Props) {
         logo,
         description,
         exploreListingSlug: exploreListingSlug || undefined,
+        dofollow,
       });
+      if (result.draft) {
+        setNotice('Saved as a draft. An admin approves it in Admin → Pending Actions → Drafts.');
+        resetForm();
+        setShowForm(false);
+        return;
+      }
       setPartners((prev) => [
         ...prev,
         {
@@ -170,7 +181,8 @@ export default function PartnersClient({ partners: initialPartners }: Props) {
           </p>
         </header>
 
-        {isAdmin ? (
+        {notice ? <p className="text-sm font-semibold text-[#86efac]">{notice}</p> : null}
+        {canAdd ? (
           <div className="mb-8 rounded-xl border border-[#22c55e]/30 bg-[#0a2016] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
               <p className="text-sm font-semibold text-[#86efac]">Admin — add link-exchange partners</p>
@@ -283,13 +295,17 @@ export default function PartnersClient({ partners: initialPartners }: Props) {
                     />
                   </label>
                 </div>
+                <div className="grid grid-cols-2 gap-2 max-w-xs">
+                  <button type="button" onClick={() => setDofollow(true)} className={`py-2 rounded-lg text-xs font-black uppercase ${dofollow ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>Dofollow</button>
+                  <button type="button" onClick={() => setDofollow(false)} className={`py-2 rounded-lg text-xs font-black uppercase ${!dofollow ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>Nofollow</button>
+                </div>
                 {error ? <p className="text-sm text-red-400">{error}</p> : null}
                 <button
                   type="submit"
                   disabled={saving || uploading || !logo.trim()}
                   className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#c0392f] text-white text-sm font-black uppercase tracking-wide disabled:opacity-50"
                 >
-                  {saving ? 'Saving…' : 'Publish partner'}
+                  {saving ? 'Saving…' : 'Save partner'}
                 </button>
               </form>
             ) : null}
@@ -315,7 +331,7 @@ export default function PartnersClient({ partners: initialPartners }: Props) {
               <a
                 href={partner.href}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel={partner.dofollow === false ? 'nofollow noopener noreferrer' : 'noopener noreferrer'}
                 className="block h-full"
                 aria-label={partner.name}
               >

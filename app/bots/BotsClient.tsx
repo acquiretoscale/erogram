@@ -921,7 +921,7 @@ const BotCard = React.memo(function BotCard({ bot, isFeatured = false, isIndex =
                   ? `/redirect.html?url=${encodeURIComponent(bot.advertisementUrl)}&bot=${bot._id}`
                   : `/${bot.slug}`}
               target="_blank"
-              rel={bot.isAdvertisement ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+              rel={bot.isAdvertisement ? "nofollow noopener noreferrer" : "noopener noreferrer"}
               onClick={() => {
                 if (!bot.isAdvertisement) {
                   try {

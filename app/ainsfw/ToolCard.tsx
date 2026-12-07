@@ -10,7 +10,7 @@ import { voteOnTool, unvoteOnTool, submitReview, trackAinsfwToolClick } from '@/
 import type { ToolReviewData } from '@/lib/actions/ainsfw';
 import type { ToolStatsData } from '@/lib/actions/ainsfw';
 import { trackClick, trackImpression } from '@/lib/actions/campaigns';
-import { pickTagHashtagAlt } from '@/lib/ainsfw/imageAlt';
+import { pickTagHashtagAlt, toolImageAlt } from '@/lib/ainsfw/imageAlt';
 import { resolveGallery } from '@/lib/ainsfw/toolContent';
 import { getAinsfwToolPreviewVideo } from '@/lib/ainsfw/toolPreviewVideos';
 import { requestHubVideoPlay, releaseHubVideoPlay } from '@/lib/ainsfw/hubVideoPlayManager';
@@ -19,7 +19,6 @@ import AinsfwReviewStars from '@/components/ainsfw/AinsfwReviewStars';
 import VerifiedBadge, { AINSFW_VERIFIED_TOOLTIP } from '@/components/VerifiedBadge';
 import AinsfwVideoListingBadge from '@/components/ainsfw/AinsfwVideoListingBadge';
 import { ainsfwCtaButtonClass } from '@/lib/ainsfw/ctaButton';
-import { ainsfwListingLinkRel } from '@/lib/ainsfw/listingFollow';
 import { resolveAinsfwOutbound } from '@/lib/ainsfw/outboundUrl';
 
 // PAUSED (2026-07-24, owner order) — see AdvertCard.tsx. Flip to false to resume.
@@ -169,14 +168,15 @@ function ToolCardPreviewVideo({
 
 export default function ToolCard({ tool, index, initialStats, onVoteChange, featured, campaignId, verified = false, light = false, spotlight = false, hubCta = false, outboundCta = false, listingHref, compact = false }: ToolCardProps) {
   const detailHref = listingHref || `/ainsfw/${tool.slug}`;
-  const listingRel = ainsfwListingLinkRel(tool.createdAt);
+  // Card links go to our own tool pages: never nofollow (internal links).
+  const listingRel = 'noopener';
   const { t } = useTranslation();
   const [canEdit, setCanEdit] = useState(false);
   useEffect(() => {
     setCanEdit(localStorage.getItem('isAdmin') === 'true' || localStorage.getItem('isPublisher') === 'true');
   }, []);
   const imageHoverTitle = `${tool.name} - ${tool.category}`;
-  const galleryImageAlt = (idx: number) => pickTagHashtagAlt(tool.tags, idx);
+  const galleryImageAlt = (idx: number) => toolImageAlt(tool, idx);
   const placeholder = '/assets/image.jpg';
   const featuredCover = (initialStats?.imageOverride || tool.image || '').trim();
   const mainImg = featuredCover && (featuredCover.startsWith('https://') || featuredCover.startsWith('/'))

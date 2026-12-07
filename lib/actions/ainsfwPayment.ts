@@ -169,8 +169,8 @@ export async function fulfillAINSFWListingPayment(
   );
 
   if (featured) {
-    const { adminSetFeatured } = await import('@/lib/actions/ainsfw');
-    await adminSetFeatured(submission.slug, true);
+    const { setToolFeatured } = await import('@/lib/ainsfw/setToolFeatured');
+    await setToolFeatured(submission.slug, true);
   }
 
   const shots = (submission.screenshots || []).filter(Boolean).slice(0, 4);
