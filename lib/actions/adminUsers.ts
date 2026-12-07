@@ -66,19 +66,18 @@ export async function updateUser(token: string, id: string, data: Record<string,
 }
 
 /**
- * Make a permanent API key for a publisher account. Shown once; only its hash is stored.
+ * Make a permanent API key: the admin's own (no id) or a publisher account's. Shown once; only its hash is stored.
  * Making a new key replaces the old one (that is how a key is revoked).
  */
-export async function generatePublisherApiKey(token: string, id: string) {
+export async function generatePublisherApiKey(token: string, id?: string) {
   const admin = await authenticateAdmin(token);
   if (!admin) throw new Error('Unauthorized');
 
   await connectDB();
   const key = API_KEY_PREFIX + randomBytes(24).toString('hex');
-  const user = await User.findOneAndUpdate(
-    { _id: id, isPublisher: true, isAdmin: { $ne: true } },
-    { apiKeyHash: hashApiKey(key) },
-  ).select('_id').lean();
+  // No id = the admin's own key (full publish rights). With an id = a publisher account's key.
+  const filter = id ? { _id: id, isPublisher: true, isAdmin: { $ne: true } } : { _id: admin._id };
+  const user = await User.findOneAndUpdate(filter, { apiKeyHash: hashApiKey(key) }).select('_id').lean();
   if (!user) throw new Error('Set the role to Publisher first');
   return { key };
 }

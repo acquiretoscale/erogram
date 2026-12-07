@@ -21,10 +21,12 @@ export default function UsersTab() {
     const [apiKeyBrief, setApiKeyBrief] = useState<{ username: string; text: string } | null>(null);
     const [apiKeyCopied, setApiKeyCopied] = useState(false);
 
-    const handleApiKey = async (user: any) => {
-        if (!confirm(`Make a new API key for ${user.username}? Any old key stops working.`)) return;
+    /** user = a publisher row. No user = my own admin key, with full publish rights. */
+    const handleApiKey = async (rowUser?: any) => {
+        const user = rowUser || { username: 'me', canPublish: true };
+        if (!confirm(rowUser ? `Make a new API key for ${user.username}? Any old key stops working.` : 'Make a new API key? Any old key stops working.')) return;
         try {
-            const { key } = await generatePublisherApiKey(localStorage.getItem('token') || '', user._id);
+            const { key } = await generatePublisherApiKey(localStorage.getItem('token') || '', rowUser?._id);
             const text = [
                 `You can add listings to erogramx.com with this key. Keep it secret.`,
                 ``,
@@ -138,6 +140,12 @@ export default function UsersTab() {
                     </div>
                 </div>
             )}
+            <button
+                onClick={() => handleApiKey()}
+                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold"
+            >
+                🔑 API key
+            </button>
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
                     <h1 className="text-3xl font-black text-white mb-1">Users</h1>
