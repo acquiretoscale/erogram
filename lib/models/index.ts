@@ -18,6 +18,8 @@ export const userSchema = new Schema(
     isPublisher: { type: Boolean, default: false },
     /** Publisher may publish live. Off = drafts only (an admin approves). */
     canPublish: { type: Boolean, default: false },
+    /** SHA-256 of the publisher's permanent API key (egk_...). The key itself is never stored. */
+    apiKeyHash: { type: String, default: null, select: false, index: true },
     emailVerified: { type: Boolean, default: false },
     emailVerifyToken: { type: String, default: null },
     emailVerifyTokenExpires: { type: Date, default: null },

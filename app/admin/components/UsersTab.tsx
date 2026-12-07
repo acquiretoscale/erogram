@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { getUsers, updateUser, deleteUser, getBookmarkStats } from '@/lib/actions/adminUsers';
+import { getUsers, updateUser, deleteUser, getBookmarkStats, generatePublisherApiKey } from '@/lib/actions/adminUsers';
 
 type PremiumFilter = 'all' | 'premium' | 'free';
 
@@ -18,6 +18,29 @@ export default function UsersTab() {
     const [premiumFilter, setPremiumFilter] = useState<PremiumFilter>('all');
     const [editingUser, setEditingUser] = useState<string | null>(null);
     const [editFormData, setEditFormData] = useState<any>({});
+    const [apiKeyBrief, setApiKeyBrief] = useState<{ username: string; text: string } | null>(null);
+    const [apiKeyCopied, setApiKeyCopied] = useState(false);
+
+    const handleApiKey = async (user: any) => {
+        if (!confirm(`Make a new API key for ${user.username}? Any old key stops working.`)) return;
+        try {
+            const { key } = await generatePublisherApiKey(localStorage.getItem('token') || '', user._id);
+            const text = [
+                `Erogram publisher API (${user.username}, ${user.canPublish ? 'can publish' : 'drafts only'})`,
+                `POST ${window.location.origin}/api/publisher/listings`,
+                `Authorization: Bearer ${key}`,
+                `Content-Type: application/json`,
+                ``,
+                `{"section":"ainsfw","name":"Tool name","url":"https://example.com","category":"AI Girlfriend","description":"Short text","dofollow":false,"publish":false}`,
+                ``,
+                `section: "ainsfw" or "porn". publish:true only works if this account can publish; otherwise it saves a draft for review.`,
+            ].join('\n');
+            setApiKeyCopied(false);
+            setApiKeyBrief({ username: user.username, text });
+        } catch (err: any) {
+            alert(err.message || 'Failed to make key');
+        }
+    };
     const [bkStats, setBkStats] = useState<{ totalBookmarks: number; totalFolders: number; usersWithBookmarks: number; groupBookmarks: number; botBookmarks: number } | null>(null);
 
     useEffect(() => {
@@ -97,6 +120,25 @@ export default function UsersTab() {
 
     return (
         <div className="space-y-6">
+            {apiKeyBrief && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+                    <div className="w-full max-w-2xl rounded-2xl border border-white/10 bg-[#111] p-6 space-y-4">
+                        <h3 className="text-lg font-bold text-white">API key for {apiKeyBrief.username}</h3>
+                        <p className="text-sm text-amber-400">Shown only once. Copy it now and paste it to the agent or into Cursor.</p>
+                        <textarea readOnly value={apiKeyBrief.text} rows={9} onFocus={(e) => e.target.select()}
+                            className="w-full rounded-lg bg-black/60 border border-white/10 p-3 text-xs font-mono text-gray-200" />
+                        <div className="flex justify-end gap-2">
+                            <button onClick={() => setApiKeyBrief(null)} className="px-4 py-2 rounded-lg bg-white/5 text-gray-300 text-sm">Close</button>
+                            <button
+                                onClick={() => { navigator.clipboard.writeText(apiKeyBrief.text); setApiKeyCopied(true); }}
+                                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold"
+                            >
+                                {apiKeyCopied ? 'Copied ✓' : 'Copy'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
                     <h1 className="text-3xl font-black text-white mb-1">Users</h1>
@@ -359,6 +401,15 @@ export default function UsersTab() {
                                                         >
                                                             ✏️
                                                         </button>
+                                                        {user.isPublisher && !user.isAdmin && (
+                                                            <button
+                                                                onClick={() => handleApiKey(user)}
+                                                                className="p-2 hover:bg-emerald-500/20 text-emerald-400 rounded-lg transition-colors"
+                                                                title="API key"
+                                                            >
+                                                                🔑
+                                                            </button>
+                                                        )}
                                                         <button
                                                             onClick={() => handleDelete(user._id)}
                                                             className="p-2 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors"
