@@ -29,7 +29,9 @@ function Chevron({ dir, size = 18 }: { dir: Dir; size?: number }) {
   );
 }
 
-function VoteButtons({ item }: { item: DirectoryRankItem }) {
+type Live = { counts: Record<string, [number, number]>; votes: Record<string, Dir> };
+
+function VoteButtons({ item, live }: { item: DirectoryRankItem; live: Live | null }) {
   const slug = item.bookmarkId;
   const storageKey = `ainsfw_vote_${slug}`;
   const [counts, setCounts] = useState({ up: item.upvotes ?? 0, down: item.downvotes ?? 0 });
@@ -43,6 +45,14 @@ function VoteButtons({ item }: { item: DirectoryRankItem }) {
       if (saved === 'up' || saved === 'down') setMine(saved);
     } catch {}
   }, [storageKey]);
+
+  // The page itself is cached: swap in the live numbers (and this device's vote) once they arrive.
+  useEffect(() => {
+    if (!live) return;
+    const fresh = live.counts[slug];
+    setCounts({ up: fresh?.[0] ?? 0, down: fresh?.[1] ?? 0 });
+    setMine(live.votes[slug] ?? null);
+  }, [live, slug]);
 
   const vote = async (dir: Dir) => {
     if (busy) return;
@@ -114,6 +124,20 @@ function VoteButtons({ item }: { item: DirectoryRankItem }) {
 }
 
 export default function AinsfwRankList({ items, ctaLabel }: { items: DirectoryRankItem[]; ctaLabel: string }) {
+  const [live, setLive] = useState<Live | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/ainsfw/vote', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.counts) setLive({ counts: data.counts, votes: data.votes || {} });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   let rank = 0;
   return (
     <ol className="space-y-2.5 mb-16">
@@ -163,7 +187,7 @@ export default function AinsfwRankList({ items, ctaLabel }: { items: DirectoryRa
                   {ctaLabel} →
                 </Link>
               </div>
-              <VoteButtons item={item} />
+              <VoteButtons item={item} live={live} />
             </div>
           </li>
         );

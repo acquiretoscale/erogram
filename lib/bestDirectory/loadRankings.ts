@@ -488,6 +488,8 @@ function pinRankItemFirst(items: DirectoryRankItem[], pinned: DirectoryRankItem)
  * AI NSFW "view all" lists: every matching tool (hardcoded + DB), sponsors pinned on top,
  * the rest ordered by votes (up minus down, then most upvotes).
  */
+const STATIC_TOOL_SLUGS = new Set(AI_NSFW_TOOLS.map((tool) => tool.slug));
+
 async function rankAinsfwByVotes(
   pageSlug: string,
   tools: AINsfwTool[],
@@ -507,13 +509,14 @@ async function rankAinsfwByVotes(
   };
   const score = (slug: string) => (stats[slug]?.upvotes || 0) - (stats[slug]?.downvotes || 0);
   return tools
-    .map((tool) => ({ tool, pin: pinRank(tool) }))
+    // Ties (e.g. no votes yet): paid listings from the DB first, then our curated order. Never A to Z.
+    .map((tool, index) => ({ tool, order: STATIC_TOOL_SLUGS.has(tool.slug) ? index : index - 100000, pin: pinRank(tool) }))
     .sort(
       (a, b) =>
         b.pin - a.pin ||
         score(b.tool.slug) - score(a.tool.slug) ||
         (stats[b.tool.slug]?.upvotes || 0) - (stats[a.tool.slug]?.upvotes || 0) ||
-        a.tool.name.localeCompare(b.tool.name),
+        a.order - b.order,
     )
     .map(({ tool, pin }) => ({
       ...toolToRankItem(tool, stats[tool.slug]?.imageOverride, stats[tool.slug]?.descriptionOverride),
