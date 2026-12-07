@@ -34,7 +34,7 @@ import { resolveExploreListingByRootSlug } from '@/lib/actions/exploreAdmin';
 import { resolveExploreListingVisitRel } from '@/lib/actions/linkExchangePartners';
 import { getHomeFeaturedOfCreator } from '@/lib/explore/getHomeFeaturedOfCreator';
 import { getAinsfwTrending } from '@/lib/actions/ainsfwTrending';
-import { pickTopAiNsfw } from '@/lib/ainsfw/topAiNsfwPicks';
+import { getTopAiNsfwBlock } from '@/lib/ainsfw/topAiNsfwPicks';
 
 // Pre-built at deploy (all approved groups + bots via generateStaticParams below)
 // + background refresh every 5 minutes (ISR): Google sees stable server HTML like
@@ -841,7 +841,7 @@ export default async function JoinPage({ params }: PageProps) {
             />
           </>
         )}
-        <JoinClient entity={group} type="group" similarGroups={similarGroups} initialIsMobile={isMobile} initialIsTelegram={isTelegram} joinCtaCampaign={joinCtaCampaign} topBannerCampaigns={topBannerForPage} isDeleted={group.status === 'deleted'} vaultTeaser={vaultTeaser} featuredCreators={sidebarCreators} rankingCoverImages={rankingCoverImages} joinFeaturedOfCreator={joinFeaturedOfCreator} trendingTools={trendingTools} aiNsfwPicks={group.premiumOnly ? [] : pickTopAiNsfw(`/${slug}`)} />
+        <JoinClient entity={group} type="group" similarGroups={similarGroups} initialIsMobile={isMobile} initialIsTelegram={isTelegram} joinCtaCampaign={joinCtaCampaign} topBannerCampaigns={topBannerForPage} isDeleted={group.status === 'deleted'} vaultTeaser={vaultTeaser} featuredCreators={sidebarCreators} rankingCoverImages={rankingCoverImages} joinFeaturedOfCreator={joinFeaturedOfCreator} trendingTools={trendingTools} aiNsfwBlock={group.premiumOnly ? null : await getTopAiNsfwBlock()} />
       </>
     );
   }

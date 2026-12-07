@@ -15,7 +15,7 @@ import AdvertCard from './AdvertCard';
 import VirtualizedGroupGrid from './VirtualizedGroupGrid';
 import GroupsEditorialSeo from './GroupsEditorialSeo';
 import TopAiNsfwTools from '@/components/TopAiNsfwTools';
-import type { TopAiNsfwPick } from '@/lib/ainsfw/topAiNsfwPicks';
+import type { TopAiNsfwBlockData } from '@/lib/ainsfw/topAiNsfwPicks';
 import { checkBookmarks } from '@/lib/actions/publicData';
 import GroupCardSkeleton from './GroupCardSkeleton';
 import { filterCategories } from './constants';
@@ -57,7 +57,7 @@ interface GroupsClientProps {
   categoryOptions?: string[];
   countryOptions?: string[];
   paginationCurrentPage?: number;
-  aiNsfwPicks?: TopAiNsfwPick[];
+  aiNsfwBlock?: TopAiNsfwBlockData | null;
   paginationTotalPages?: number;
   groupsPageSize?: number;
 }
@@ -70,7 +70,7 @@ function groupsSessionStorageKey(page: number): string {
   return `erogram_groups_state_v5_p${page}`;
 }
 
-export default function GroupsClient({ initialGroups, feedCampaigns = [], initialCountry, initialIsMobile = false, initialIsTelegram = false, topBannerCampaigns = [], storyData = [], trendingCategories = [], categoryOptions = [], countryOptions = [], paginationCurrentPage = 1, paginationTotalPages = 1, groupsPageSize = 32, aiNsfwPicks = [] }: GroupsClientProps) {
+export default function GroupsClient({ initialGroups, feedCampaigns = [], initialCountry, initialIsMobile = false, initialIsTelegram = false, topBannerCampaigns = [], storyData = [], trendingCategories = [], categoryOptions = [], countryOptions = [], paginationCurrentPage = 1, paginationTotalPages = 1, groupsPageSize = 32, aiNsfwBlock = null }: GroupsClientProps) {
   const STORY_SEEN_KEY = 'erogram:stories:seen:v1';
   const [username, setUsername] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState(initialCountry || 'All');
@@ -1055,7 +1055,7 @@ export default function GroupsClient({ initialGroups, feedCampaigns = [], initia
                   </nav>
                 )}
 
-                <TopAiNsfwTools picks={aiNsfwPicks} className="mt-12" />
+                <TopAiNsfwTools data={aiNsfwBlock} className="mt-12" />
 
                 {isDefaultBrowse && paginationCurrentPage === 1 && (
                   <GroupsEditorialSeo />

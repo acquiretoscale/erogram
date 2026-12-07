@@ -14,9 +14,8 @@ import { getActiveCampaigns, getKeywordPlacementCampaigns } from '@/lib/actions/
 import HeaderBanner from '@/components/HeaderBanner';
 import BestGroupsAds from '@/app/best-telegram-groups/BestGroupsAds';
 import BestGroupRankCard from '@/app/best-telegram-groups/BestGroupRankCard';
-import UncensoredAiLinks from '@/components/UncensoredAiLinks';
 import TopAiNsfwTools from '@/components/TopAiNsfwTools';
-import { pickTopAiNsfw } from '@/lib/ainsfw/topAiNsfwPicks';
+import { getTopAiNsfwBlock } from '@/lib/ainsfw/topAiNsfwPicks';
 import { getMetaDescription } from '@/lib/bestTelegramGroups/metaDescriptions';
 import {
   buildTop10Ranking,
@@ -391,8 +390,7 @@ export default async function BestGroupsPage({ params }: PageProps) {
                         {dict.bestGroups.browseAll}
                     </Link>
                 </div>
-                <TopAiNsfwTools picks={pickTopAiNsfw(`/best-telegram-groups/${realCategory}`)} />
-                <UncensoredAiLinks />
+                <TopAiNsfwTools data={await getTopAiNsfwBlock()} />
             </main>
         </div>
     );
