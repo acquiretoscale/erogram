@@ -14,7 +14,7 @@ import { invertToolSlug } from '@/app/ainsfw/data';
 import { toolHasLongFormReview } from '@/app/ainsfw/fullReviews';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default_jwt_secret';
-const JPG_QUALITY = 95;
+const WEBP_QUALITY = 82;
 
 function statsSlugQuery(slug: string): string | { $in: string[] } {
   const alt = invertToolSlug(slug);
@@ -96,7 +96,7 @@ async function optimizeImage(buf: Buffer): Promise<Buffer> {
   const width = meta.width && meta.width > 1200 ? 1200 : meta.width;
   return sharp(buf)
     .resize(width, undefined, { withoutEnlargement: true })
-    .jpeg({ quality: JPG_QUALITY, mozjpeg: true })
+    .webp({ quality: WEBP_QUALITY })
     .toBuffer();
 }
 
@@ -295,8 +295,8 @@ export async function adminUploadToolGalleryImage(
   const buf = Buffer.from(await file.arrayBuffer());
   const optimized = await optimizeImage(buf);
   const cacheBust = Date.now().toString(36);
-  const r2Key = `ainsfw/gallery/${slug.replace(/[^a-z0-9-]/gi, '')}-${cacheBust}.jpg`;
-  const url = await uploadToR2(optimized, r2Key, 'image/jpeg');
+  const r2Key = `ainsfw/gallery/${slug.replace(/[^a-z0-9-]/gi, '')}-${cacheBust}.webp`;
+  const url = await uploadToR2(optimized, r2Key, 'image/webp');
   const gallery = [...current, url];
 
   await AINsfwToolStats.findOneAndUpdate(
@@ -385,8 +385,8 @@ export async function adminUploadToolCoverImage(
   const buf = Buffer.from(await file.arrayBuffer());
   const optimized = await optimizeImage(buf);
   const cacheBust = Date.now().toString(36);
-  const r2Key = `ainsfw/cover/${slug.replace(/[^a-z0-9-]/gi, '')}-${cacheBust}.jpg`;
-  const url = await uploadToR2(optimized, r2Key, 'image/jpeg');
+  const r2Key = `ainsfw/cover/${slug.replace(/[^a-z0-9-]/gi, '')}-${cacheBust}.webp`;
+  const url = await uploadToR2(optimized, r2Key, 'image/webp');
 
   await AINsfwToolStats.findOneAndUpdate(
     { slug: key },
