@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { approveAinsfwDraft, listAinsfwDrafts, rejectDraft } from '@/lib/actions/publisher';
 import { approveExploreDraft, listExploreDrafts } from '@/lib/actions/exploreAdmin';
+import { listPartnerDrafts, reviewPartnerDraft } from '@/lib/actions/linkExchangePartners';
 
 type Row = {
   key: string;
-  section: 'AI NSFW' | 'Porn websites';
+  section: 'AI NSFW' | 'Porn websites' | 'Partners';
   name: string;
   url: string;
   dofollow: boolean;
@@ -24,7 +25,7 @@ export default function DraftsReviewTab() {
 
   const load = useCallback(async () => {
     const token = localStorage.getItem('token') || '';
-    const [ai, porn] = await Promise.all([listAinsfwDrafts(token), listExploreDrafts(token)]);
+    const [ai, porn, partners] = await Promise.all([listAinsfwDrafts(token), listExploreDrafts(token), listPartnerDrafts(token)]);
     setRows([
       ...ai.map((d): Row => ({
         key: `ai-${d.id}`, section: 'AI NSFW', name: d.name, url: d.url, dofollow: d.dofollow, by: d.by, at: d.at,
@@ -35,6 +36,11 @@ export default function DraftsReviewTab() {
         key: `porn-${d.categorySlug}-${d.siteKey}`, section: 'Porn websites', name: d.name, url: d.externalUrl, dofollow: d.dofollow, by: d.by, at: d.at,
         approve: (t) => approveExploreDraft(t, d.categorySlug, d.siteKey),
         reject: (t) => rejectDraft(t, { kind: 'porn', categorySlug: d.categorySlug, siteKey: d.siteKey }),
+      })),
+      ...partners.map((d): Row => ({
+        key: `partner-${d.id}`, section: 'Partners', name: d.name, url: d.url, dofollow: d.dofollow, by: d.by, at: d.at,
+        approve: (t) => reviewPartnerDraft(t, d.id, true),
+        reject: (t) => reviewPartnerDraft(t, d.id, false),
       })),
     ].sort((a, b) => b.at.localeCompare(a.at)));
   }, []);

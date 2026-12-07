@@ -1646,6 +1646,11 @@ const linkExchangePartnerSchema = new Schema(
     hidden: { type: Boolean, default: false },
     /** When set, outbound links for this explore listing stay dofollow (e.g. ikisoda). */
     exploreListingSlug: { type: String, default: '' },
+    /** Partner link on /partners is dofollow unless an admin turns it off. */
+    dofollow: { type: Boolean, default: true },
+    /** Saved by a drafts-only publisher: hidden until approved in Admin > Pending Actions > Drafts. */
+    draft: { type: Boolean, default: false },
+    createdByName: { type: String, default: '' },
   },
   { timestamps: true },
 );

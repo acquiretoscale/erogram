@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { revalidatePath } from 'next/cache';
 import connectDB from '@/lib/db/mongodb';
 import { ExploreSiteOverride, LinkExchangePartner, User } from '@/lib/models';
+import { getPublisher } from '@/lib/auth/publisherAccess';
 import { LINK_EXCHANGE_PARTNERS } from '@/lib/partners/linkExchangePartners';
 import {
   exploreListingOutboundRel,
@@ -19,6 +20,7 @@ export type LinkExchangePartnerPublic = {
   logo: string;
   description: string;
   exploreListingSlug?: string;
+  dofollow?: boolean;
 };
 
 async function authenticateAdmin(token: string) {
@@ -42,6 +44,7 @@ function mapRow(row: Record<string, unknown>): LinkExchangePartnerPublic {
     logo: String(row.logo),
     description: String(row.description),
     exploreListingSlug: row.exploreListingSlug ? String(row.exploreListingSlug) : undefined,
+    dofollow: row.dofollow !== false,
   };
 }
 
@@ -112,10 +115,12 @@ export async function createLinkExchangePartner(
     logo: string;
     description: string;
     exploreListingSlug?: string;
+    dofollow?: boolean;
   },
 ) {
-  const admin = await authenticateAdmin(token);
-  if (!admin) throw new Error('Unauthorized');
+  const who = await getPublisher(token);
+  if (!who) throw new Error('Unauthorized');
+  const draft = !who.canPublish;
 
   const name = input.name.trim();
   const href = input.href.trim();
@@ -143,13 +148,16 @@ export async function createLinkExchangePartner(
     description,
     exploreListingSlug,
     sortOrder,
-    hidden: false,
+    hidden: draft,
+    draft,
+    dofollow: input.dofollow !== false,
+    createdByName: who.username,
   });
 
-  if (exploreListingSlug) registerExploreDofollowPartnerSlug(exploreListingSlug);
+  if (exploreListingSlug && !draft) registerExploreDofollowPartnerSlug(exploreListingSlug);
 
   revalidatePath('/partners');
-  return { ok: true, id: String(row._id) };
+  return { ok: true, id: String(row._id), draft };
 }
 
 export async function removeLinkExchangePartner(token: string, id: string) {
@@ -164,4 +172,38 @@ export async function removeLinkExchangePartner(token: string, id: string) {
 
   revalidatePath('/partners');
   return { ok: true };
+}
+
+/** Partner drafts from drafts-only publishers (shown in Admin > Pending Actions > Drafts). */
+export async function listPartnerDrafts(token: string) {
+  if (!(await getPublisher(token))) return [];
+  await connectDB();
+  const rows = await LinkExchangePartner.find({ draft: true, hidden: true })
+    .select('name href dofollow createdByName createdAt')
+    .sort({ createdAt: -1 })
+    .lean();
+  return rows.map((row) => ({
+    id: String(row._id),
+    name: String(row.name),
+    url: String(row.href),
+    dofollow: row.dofollow !== false,
+    by: String(row.createdByName || ''),
+    at: row.createdAt ? new Date(row.createdAt as Date).toISOString() : '',
+  }));
+}
+
+/** Approve (goes live on /partners) or reject (deleted). Admins / publishers with publish rights only. */
+export async function reviewPartnerDraft(token: string, id: string, approve: boolean) {
+  if (!(await getPublisher(token))?.canPublish) throw new Error('Only an admin or a publisher with publish rights can review.');
+  await connectDB();
+  if (approve) {
+    const row = await LinkExchangePartner.findOneAndUpdate({ _id: id, draft: true }, { $set: { draft: false, hidden: false } }, { new: true }).lean<{ exploreListingSlug?: string } | null>();
+    if (!row) throw new Error('Draft not found');
+    if (row.exploreListingSlug) registerExploreDofollowPartnerSlug(row.exploreListingSlug);
+  } else {
+    const row = await LinkExchangePartner.findOneAndDelete({ _id: id, draft: true });
+    if (!row) throw new Error('Draft not found');
+  }
+  revalidatePath('/partners');
+  return { ok: true as const };
 }

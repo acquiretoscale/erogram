@@ -6,6 +6,7 @@ import path from 'path';
 import jwt from 'jsonwebtoken';
 import connectDB from '@/lib/db/mongodb';
 import { User } from '@/lib/models';
+import { isPublisherToken } from '@/lib/auth/publisherAccess';
 import { uploadToR2, isR2Configured } from '@/lib/r2';
 import { groupImageR2Key, compressGroupImageBuffer } from '@/lib/images/processGroupImage';
 import { partnerLogoR2Key, compressPartnerLogoBuffer } from '@/lib/images/partnerLogo';
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
         const groupKey = isGroup ? groupImageR2Key(keywordBase) : '';
         const partnersKey = isPartners ? partnerLogoR2Key(keywordBase) : '';
 
-        if (isPartners && !(await verifyAdminRequest(req))) {
+        if (isPartners && !(await verifyAdminRequest(req)) && !(await isPublisherToken((req.headers.get('authorization') || '').slice(7)))) {
             return NextResponse.json({ message: 'Admin login required' }, { status: 401 });
         }
 
