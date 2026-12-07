@@ -50,7 +50,9 @@ export default function RankingPageView({
     items.length > 0
       ? theBestTemplate.replace('{count}', String(count)).split('{category}')[0]
       : theBestFallback.split('{category}')[0];
-  const h1Suffix = (items.length > 0 ? theBestTemplate : theBestFallback).split('{category}')[1] || '';
+  const rawSuffix = (items.length > 0 ? theBestTemplate : theBestFallback).split('{category}')[1] || '';
+  // "AI NSFW AI Tools" reads double: drop the repeated "AI" when the label already has it.
+  const h1Suffix = /\bAI\b/.test(page.label) ? rawSuffix.replace(/^\s*AI\s+/, ' ') : rawSuffix;
 
   return (
     <div className="explore-page explore-bg explore-scanlines min-h-screen text-white relative">
