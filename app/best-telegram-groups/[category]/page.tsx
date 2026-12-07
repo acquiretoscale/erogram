@@ -8,7 +8,7 @@ import { categories, categorySlug, categoryFromSlug } from '@/app/groups/constan
 import { bestTgCategoryFromPublicSegment } from '@/lib/bestTelegramGroups/btgUrls';
 import Navbar from '@/components/Navbar';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { getDictionary, localePath } from '@/lib/i18n';
 import { getActiveCampaigns, getKeywordPlacementCampaigns } from '@/lib/actions/campaigns';
 import HeaderBanner from '@/components/HeaderBanner';
@@ -46,8 +46,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const locale = await getLocale();
-    const pathname = await getPathname();
     const { category } = await params;
+    const pathname = `/best-telegram-groups/${category}`;
 
     // Find the real category name (matches hyphen slug OR legacy space slug)
     const resolvedSlug = bestTgCategoryFromPublicSegment(category) || category;

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { BEST_OF_PAGES } from '@/app/best-onlyfans-accounts/bestOfPages';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { getDictionary, localePath } from '@/lib/i18n';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
 import { ofCategoryPublicPath } from '@/lib/bestOnlyfansAccounts/boaUrls';
@@ -19,7 +19,7 @@ const MUTED = '#6B6568';
 
 export async function generateMetadata(): Promise<Metadata> {
     const locale = await getLocale();
-    const pathname = await getPathname();
+    const pathname = '/best-onlyfans-accounts';
     const dict = await getDictionary(locale);
     const alternates = buildMetadataAlternates(pathname, locale);
     const canonical = alternates?.canonical?.toString() || `${CANONICAL_BASE}${pathname}`;

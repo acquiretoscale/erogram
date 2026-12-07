@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { getDictionary } from '@/lib/i18n';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
 import RankingPageView from './RankingPageView';
@@ -61,7 +61,7 @@ export function createRankingPage(slug: string) {
     if (!page) return {};
 
     const locale = await getLocale();
-    const pathname = await getPathname();
+    const pathname = `/${slug}`;
     const year = new Date().getFullYear();
     const items = await loadRankingItems(slug);
     const alternates = buildMetadataAlternates(pathname, locale);

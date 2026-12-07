@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import BlogArticleClient from './BlogArticleClient';
 import { getBlogArticleBySlug, getRelatedBlogArticles } from '@/lib/actions/blog';
 import { getArticleComments } from '@/lib/actions/articleComments';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
 
 export const revalidate = 60;
@@ -32,7 +32,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const locale = await getLocale();
-  const pathname = await getPathname();
+  const pathname = `/blog/${slug}`;
   const legacy = LEGACY_BLOG_SLUG_REDIRECTS[slug];
   if (legacy) redirect(`/blog/${legacy}`);
   const article = await getBlogArticleBySlug(slug);

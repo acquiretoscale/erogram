@@ -87,5 +87,5 @@ export function usePublicPathname(): string {
   useEffect(() => {
     setClientPath(typeof window !== 'undefined' ? window.location.pathname : null);
   }, [rawPathname]);
-  return clientPath ?? publicPathname ?? rawPathname ?? '/';
+  return clientPath ?? rawPathname ?? publicPathname ?? '/';
 }

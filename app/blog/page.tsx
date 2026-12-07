@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import BlogHubClient from './BlogHubClient';
 import { getPublishedBlogArticles, getTopBlogArticles } from '@/lib/actions/blog';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 
 export const revalidate = 60;
 
@@ -14,7 +14,7 @@ const blogOgDescription =
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const pathname = await getPathname();
+  const pathname = '/blog';
   const alternates = buildMetadataAlternates(pathname, locale);
   const canonical = alternates?.canonical?.toString() || `${BASE_URL}/blog`;
 

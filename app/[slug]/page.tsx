@@ -41,22 +41,11 @@ import { getAinsfwTrending } from '@/lib/actions/ainsfwTrending';
 export const revalidate = 300;
 export const dynamicParams = true;
 
+// Built on the first visit, then cached for 5 minutes (ISR). We no longer
+// pre-build every group and bot at deploy: thousands of pages would make the
+// deploy very slow and hammer the database.
 export async function generateStaticParams() {
-  try {
-    await connectDB();
-    const [groups, bots] = await Promise.all([
-      Group.find({ status: 'approved', premiumOnly: { $ne: true }, category: { $ne: 'Hentai' } })
-        .select('slug').lean(),
-      Bot.find({ status: 'approved' }).select('slug').lean(),
-    ]);
-    const slugs = [
-      ...(groups as any[]).map((g) => g.slug),
-      ...(bots as any[]).map((b) => b.slug),
-    ].filter(Boolean);
-    return slugs.map((slug: string) => ({ slug }));
-  } catch {
-    return [];
-  }
+  return [];
 }
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://erogramx.com';

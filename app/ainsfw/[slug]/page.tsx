@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { slimTools, slimStats } from '@/lib/ainsfw/slimForList';
 import { notFound } from 'next/navigation';
 import connectDB from '@/lib/db/mongodb';
 import { getToolBySlug, getToolsByCategory, AI_NSFW_TOOLS, toolSlug, invertToolSlug, getCategoryBySlug, CATEGORY_SLUGS, getLegacyToolSlugRedirect } from '@/app/ainsfw/data';
@@ -21,7 +22,7 @@ import { getAuthorBySlug } from '@/lib/actions/authors';
 import { getAinsfwCategoryMeta, getAinsfwMetaDescription, getAinsfwMetaTitle } from '@/lib/ainsfw/metaDescriptions';
 import { pickTagHashtagAlt, toolImageAlt } from '@/lib/ainsfw/imageAlt';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 
 // Pre-built at deploy (generateStaticParams below) + background refresh every
 // 5 minutes (ISR): stable server HTML for Google, fresh stats/ads for users.
@@ -115,7 +116,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const locale = await getLocale();
-  const pathname = await getPathname();
+  const pathname = `/ainsfw/${slug}`;
 
   // Category page
   const category = getCategoryBySlug(slug);
@@ -222,13 +223,13 @@ export default async function AINsfwToolPage({ params }: PageProps) {
     return (
       <CategoryClient
         category={category}
-        tools={tools}
-        allStats={allStats}
-        recentTools={recentTools}
-        recentStats={recentStats}
+        tools={slimTools(tools)}
+        allStats={slimStats(allStats)}
+        recentTools={slimTools(recentTools)}
+        recentStats={slimStats(recentStats)}
         featuredHubSlugs={featuredHubSlugs}
-        featuredCatalogTools={featuredCatalogTools}
-        featuredHubStats={featuredHubStats}
+        featuredCatalogTools={slimTools(featuredCatalogTools)}
+        featuredHubStats={slimStats(featuredHubStats)}
         verifiedSlugs={verifiedSlugs}
         topAdCampaigns={topAdCampaigns}
         topBannerCampaigns={topBannerCampaigns}

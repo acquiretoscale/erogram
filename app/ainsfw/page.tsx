@@ -1,11 +1,12 @@
 import { Metadata } from 'next';
+import { slimTools, slimStats } from '@/lib/ainsfw/slimForList';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AI_NSFW_TOOLS } from './data';
 import AINsfwClient from './AINsfwClient';
 import { AINSFW_PAGE_SIZE } from './constants';
 import { pickRecentTools } from './recentCategoryTools';
-import { getLocale, getPathname } from '@/lib/i18n/server';
+import { getLocale } from '@/lib/i18n/server';
 import { getDictionary } from '@/lib/i18n';
 import { getAllToolStats, getFeaturedTools, getBoostFeaturedSlugs, getApprovedSubmissions } from '@/lib/actions/ainsfw';
 import { getActiveCampaigns, getPlacementFeedCampaigns, getActiveFeedCampaigns } from '@/lib/actions/campaigns';
@@ -25,7 +26,7 @@ export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const pathname = await getPathname();
+  const pathname = '/ainsfw';
   const dict = await getDictionary(locale);
 
   const alternates = buildMetadataAlternates(pathname, locale);
@@ -161,7 +162,7 @@ export async function AINsfwPageView({ page = 1 }: { page?: number }) {
           <Link key={p} href={`/ainsfw/page/${p}`}>{`AI NSFW page ${p}`}</Link>
         ))}
       </nav>
-      <AINsfwClient tools={displayTools} allStats={allStats} featuredSlugs={featuredSlugs} boostFeaturedSlugs={boostFeaturedSlugs} featuredCampaignMap={featuredCampaignMap} topBannerCampaigns={topBannerCampaigns} topAdCampaigns={topAdCampaigns} feedCampaigns={feedCampaigns} paginationCurrentPage={currentPage} paginationTotalPages={paginationTotalPages} pageSize={AINSFW_PAGE_SIZE} guideAuthor={guideAuthor} recentTools={recentTools} verifiedSlugs={verifiedSlugs} featuredHubSlugs={featuredHubSlugs} categoryOptions={categoryOptions} trendingTools={trendingTools} />
+      <AINsfwClient tools={slimTools(displayTools)} allStats={slimStats(allStats)} featuredSlugs={featuredSlugs} boostFeaturedSlugs={boostFeaturedSlugs} featuredCampaignMap={featuredCampaignMap} topBannerCampaigns={topBannerCampaigns} topAdCampaigns={topAdCampaigns} feedCampaigns={feedCampaigns} paginationCurrentPage={currentPage} paginationTotalPages={paginationTotalPages} pageSize={AINSFW_PAGE_SIZE} guideAuthor={guideAuthor} recentTools={slimTools(recentTools)} verifiedSlugs={verifiedSlugs} featuredHubSlugs={featuredHubSlugs} categoryOptions={categoryOptions} trendingTools={trendingTools} />
     </>
   );
 }
