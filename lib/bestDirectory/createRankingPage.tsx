@@ -14,16 +14,19 @@ const BRAND_SUFFIX_LENGTH = 15;
 
 function titleSet(label: string, year: number, kind: 'ainsfw' | 'bots' | 'explore') {
   if (kind === 'ainsfw') {
+    // Labels like "AI NSFW" already say AI: avoid "AI NSFW AI NSFW Tools".
+    const tools = /\bAI\b/.test(label) ? 'Tools' : 'AI Tools';
+    const nsfwTools = /\bNSFW\b/.test(label) ? tools : 'AI NSFW Tools';
     return {
       full: [
-        `Top 30 Best ${label} AI Tools Ranked in ${year}`,
-        `Best ${label} AI NSFW Tools to Try in ${year}`,
-        `${label} AI Tools Top 30 List for ${year}`,
+        `Top 30 Best ${label} ${tools} Ranked in ${year}`,
+        `Best ${label} ${nsfwTools} to Try in ${year}`,
+        `${label} ${tools} Top 30 List for ${year}`,
       ] as [string, string, string],
       compact: [
-        `Top 30 ${label} AI Tools in ${year}`,
-        `Best ${label} AI Tools in ${year}`,
-        `${label} AI Tools Top 30 in ${year}`,
+        `Top 30 ${label} ${tools} in ${year}`,
+        `Best ${label} ${tools} in ${year}`,
+        `${label} ${tools} Top 30 in ${year}`,
       ] as [string, string, string],
     };
   }

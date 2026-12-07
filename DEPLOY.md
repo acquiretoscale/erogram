@@ -1,3 +1,56 @@
+# How we deploy erogramx.com (zero-surprise flow)
+
+**Rule #1: never touch live before the new version passes its health check.**
+
+Merging to `main` starts the GitHub workflow "Deploy VPS", which runs
+`scripts/vps-deploy-erogram.sh` on the server. The script does this, in order:
+
+1. **Build on the side.** The new version is built into `.next-new`. The live
+   site keeps serving from `.next` the whole time.
+2. **Pre-flight check.** The new build is started on a spare port (3947) and
+   health-checked there: homepage loads with our title, no error page, and a
+   JS file loads. Live is still untouched.
+3. **Flip only if it passed.** `.next-new` becomes `.next` and the live process
+   (`erogram`, port 3941) restarts. This is a restart of a second or two.
+4. **Check again after the flip** (up to 60 seconds). If it fails, the script
+   puts the previous build back by itself and restarts.
+
+If the pre-flight check fails: nothing changes on live, no blip. The workflow
+goes red and prints the new build's server log.
+
+## Before merging to main
+
+- Combine the branches locally on top of `main`, run the type check and a
+  production build (`EROGRAM_SKIP_TYPECHECK=1 npm run build`), and open the key
+  pages on a local copy with a TEST database. Never test against the live DB.
+- Merge related PRs close together: only the last one deploys, the earlier
+  queued deploys are skipped.
+- Write down the last good commit on `main` before you merge (the rollback point).
+
+## Rollback
+
+- Automatic: a failed check restores the previous build (see step 4).
+- Manual: revert the bad merge on `main` (GitHub "Revert" button on the PR, or
+  `git revert -m 1 <merge-sha>`), merge the revert. That deploys the old code
+  through the same safe flow.
+
+## What happened on Dec 7 2026 (so it never repeats)
+
+Two deploys in a row were rolled back although the new version was healthy.
+The health check itself had a bug: it piped the homepage into `grep -q` with
+`set -o pipefail`; on a large page grep quits at the first match, the pipe
+breaks, and the script read that as "unhealthy". Because the old script checked
+only AFTER the flip, each false alarm restarted the live site twice (about 20
+seconds of shaky service). Fixed: the check no longer uses that pipe, and it now
+runs on the side before live is touched.
+
+---
+
+_The older setup notes below (GitHub, Vercel, Atlas) are historical; the live
+site runs on our own server through the flow above._
+
+---
+
 # Erogram v2 – Deploy to production
 
 This is the right order. Follow these steps.

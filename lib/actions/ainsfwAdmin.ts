@@ -106,6 +106,16 @@ export async function adminGetToolGallery(token: string, slug: string): Promise<
   return resolveGallery(slug, fieldsFromDoc(doc));
 }
 
+/** Returned (not thrown) so the real message reaches the browser; production hides thrown messages. */
+async function adminAuthError(token: string): Promise<string | null> {
+  try {
+    await requireAdmin(token);
+    return null;
+  } catch (e: any) {
+    return e?.message || 'Please log in as admin.';
+  }
+}
+
 export type FeaturedDurationChoice = 'off' | '7' | '14' | '30' | 'lifetime';
 
 export type EditorReviewBlock = { title: string; body: string };
@@ -117,8 +127,9 @@ export async function adminLoadToolEditor(token: string, slug: string): Promise<
   reviewIntro: string;
   reviewBlocks: EditorReviewBlock[];
   verified: boolean;
-}> {
-  await requireAdmin(token);
+} | { error: string }> {
+  const authError = await adminAuthError(token);
+  if (authError) return { error: authError };
   const [stats, submission] = await Promise.all([
     getStatsDoc(slug),
     AINsfwSubmission.findOne({ slug: slugKey(slug) }).select('categories category featured featuredExpiresAt').lean() as Promise<any>,
@@ -173,8 +184,9 @@ export async function adminSaveToolContent(
     reviewBlocks?: EditorReviewBlock[];
     verified?: boolean;
   },
-): Promise<ToolContentFields & { upvotes: number; downvotes: number }> {
-  await requireAdmin(token);
+): Promise<(ToolContentFields & { upvotes: number; downvotes: number }) | { error: string }> {
+  const authError = await adminAuthError(token);
+  if (authError) return { error: authError };
   const key = await ensureStatsDoc(slug);
   const set: Record<string, unknown> = {};
   const unset: Record<string, 1> = {};
@@ -185,7 +197,7 @@ export async function adminSaveToolContent(
   }
   if (data.tryNowUrl !== undefined) {
     const url = data.tryNowUrl.trim();
-    if (!url.startsWith('http')) throw new Error('Enter a valid URL starting with https://');
+    if (!url.startsWith('http')) return { error: 'Enter a valid URL starting with https://' };
     set.tryNowUrlOverride = url;
   }
   if (data.upvotes !== undefined) set.upvotes = Math.max(0, data.upvotes);

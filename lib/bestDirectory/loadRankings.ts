@@ -2,7 +2,7 @@ import { AI_NSFW_TOOLS, getLegacyToolSlugRedirect } from '@/app/ainsfw/data';
 import type { AINsfwTool } from '@/app/ainsfw/types';
 import { bestAiToolPageFromSlug, getToolsForBestAiPage } from '@/lib/bestAiNsfwTools/pages';
 import { getAllBotStats } from '@/lib/actions/botVotes';
-import { getAllToolStats, getApprovedSubmissions } from '@/lib/actions/ainsfw';
+import { getAllToolStats, getApprovedSubmissions, getFeaturedSlugs } from '@/lib/actions/ainsfw';
 import { getExploreAdminSnapshot } from '@/lib/actions/exploreAdmin';
 import { applyExploreAdminData } from '@/lib/explore/applyExploreAdmin';
 import { applyExploreFeatured } from '@/lib/explore/exploreFeatured';
@@ -37,6 +37,15 @@ const HOME_PINNED_FIRST: Record<string, string[]> = {
 };
 
 export type { DirectoryRankItem } from './types';
+
+type ToolStatsLite = {
+  upvotes?: number;
+  downvotes?: number;
+  featured?: boolean;
+  imageOverride?: string;
+  descriptionOverride?: string;
+  tryNowUrlOverride?: string;
+};
 
 function listingImage(image?: string): string {
   if (!image) return '';
@@ -217,7 +226,7 @@ function siteToRankItem(site: ExploreSite): DirectoryRankItem {
   };
 }
 
-export async function loadAllAinsfwTools(): Promise<{ tools: AINsfwTool[]; stats: Record<string, { upvotes?: number; imageOverride?: string; descriptionOverride?: string; tryNowUrlOverride?: string }> }> {
+export async function loadAllAinsfwTools(): Promise<{ tools: AINsfwTool[]; stats: Record<string, ToolStatsLite> }> {
   const staticSlugs = new Set(AI_NSFW_TOOLS.map((tool) => tool.slug));
   let submissions: AINsfwTool[] = [];
   try {
@@ -226,7 +235,7 @@ export async function loadAllAinsfwTools(): Promise<{ tools: AINsfwTool[]; stats
     console.error('[bestDirectory] submissions failed', error);
   }
   const tools = [...AI_NSFW_TOOLS, ...submissions];
-  let stats: Record<string, { upvotes?: number; imageOverride?: string; descriptionOverride?: string }> = {};
+  let stats: Record<string, ToolStatsLite> = {};
   try {
     stats = await getAllToolStats(tools.map((tool) => tool.slug));
   } catch (error) {
@@ -467,7 +476,54 @@ function pinSiteFirst(sites: ExploreSite[], pinned: ExploreSite): ExploreSite[] 
 }
 
 function pinRankItemFirst(items: DirectoryRankItem[], pinned: DirectoryRankItem): DirectoryRankItem[] {
-  return [pinned, ...items.filter((item) => item.href !== pinned.href)].slice(0, RANKING_LIMIT);
+  const rest = items.filter((item) => item.href !== pinned.href);
+  if (pinned.bookmarkKind === 'ainsfw') {
+    const old = items.find((item) => item.href === pinned.href);
+    return [{ ...pinned, upvotes: old?.upvotes ?? 0, downvotes: old?.downvotes ?? 0, sponsored: true }, ...rest];
+  }
+  return [pinned, ...rest].slice(0, RANKING_LIMIT);
+}
+
+/**
+ * AI NSFW "view all" lists: every matching tool (hardcoded + DB), sponsors pinned on top,
+ * the rest ordered by votes (up minus down, then most upvotes).
+ */
+const STATIC_TOOL_SLUGS = new Set(AI_NSFW_TOOLS.map((tool) => tool.slug));
+
+async function rankAinsfwByVotes(
+  pageSlug: string,
+  tools: AINsfwTool[],
+  stats: Record<string, ToolStatsLite>,
+): Promise<DirectoryRankItem[]> {
+  let boosted = new Set<string>();
+  try {
+    boosted = new Set(await getFeaturedSlugs());
+  } catch (error) {
+    console.error('[bestDirectory] featured slugs failed', error);
+  }
+  const pinPatterns = HOME_PINNED_FIRST[pageSlug] || [];
+  const pinRank = (tool: AINsfwTool) => {
+    if (pinPatterns.some((pattern) => toolMatchesPattern(tool, pattern))) return 2;
+    if (stats[tool.slug]?.featured || boosted.has(tool.slug)) return 1;
+    return 0;
+  };
+  const score = (slug: string) => (stats[slug]?.upvotes || 0) - (stats[slug]?.downvotes || 0);
+  return tools
+    // Ties (e.g. no votes yet): paid listings from the DB first, then our curated order. Never A to Z.
+    .map((tool, index) => ({ tool, order: STATIC_TOOL_SLUGS.has(tool.slug) ? index : index - 100000, pin: pinRank(tool) }))
+    .sort(
+      (a, b) =>
+        b.pin - a.pin ||
+        score(b.tool.slug) - score(a.tool.slug) ||
+        (stats[b.tool.slug]?.upvotes || 0) - (stats[a.tool.slug]?.upvotes || 0) ||
+        a.order - b.order,
+    )
+    .map(({ tool, pin }) => ({
+      ...toolToRankItem(tool, stats[tool.slug]?.imageOverride, stats[tool.slug]?.descriptionOverride),
+      upvotes: stats[tool.slug]?.upvotes || 0,
+      downvotes: stats[tool.slug]?.downvotes || 0,
+      sponsored: pin > 0,
+    }));
 }
 
 async function resolveSlotRankItem(slot: HomeFeaturedSlotRow): Promise<DirectoryRankItem | null> {
@@ -505,9 +561,9 @@ async function loadBaseRankingItems(slug: string): Promise<DirectoryRankItem[]> 
 
   if (page.kind === 'ainsfw') {
     const { tools, stats } = await loadAllAinsfwTools();
-    return rankTools(toolsForPage(page, tools), stats).map((tool) =>
-      toolToRankItem(tool, stats[tool.slug]?.imageOverride, stats[tool.slug]?.descriptionOverride),
-    );
+    const seen = new Set<string>();
+    const unique = toolsForPage(page, tools).filter((tool) => !seen.has(tool.slug) && seen.add(tool.slug));
+    return rankAinsfwByVotes(page.slug, unique, stats);
   }
 
   if (page.match === 'bots-undress') return loadBotsByCategory('Undress AI');

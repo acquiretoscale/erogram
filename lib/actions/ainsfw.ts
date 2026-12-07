@@ -189,32 +189,35 @@ export async function trackAinsfwToolClick(slug: string): Promise<void> {
   }
 }
 
-export async function voteOnTool(slug: string, direction: 'up' | 'down'): Promise<{ upvotes: number; downvotes: number }> {
-  await connectDB();
-  const field = direction === 'up' ? 'upvotes' : 'downvotes';
-  const existing = await AINsfwToolStats.findOne({ slug: slugQuery(slug) }).lean() as any;
-  const key = existing?.slug || slug;
-  const doc = await AINsfwToolStats.findOneAndUpdate(
-    { slug: key },
-    { $inc: { [field]: 1 } },
-    { upsert: true, new: true },
-  ).lean() as any;
-  return { upvotes: doc.upvotes || 0, downvotes: doc.downvotes || 0 };
+/** Hub cards + listing page vote here; it is the same global, one-per-device count as /api/ainsfw/vote. */
+async function castVoteFromAction(slug: string, dir: 'up' | 'down' | null): Promise<{ upvotes: number; downvotes: number }> {
+  const { cookies, headers } = await import('next/headers');
+  const { castVote, VOTE_COOKIE, VOTE_COOKIE_MAX_AGE } = await import('@/lib/ainsfw/castVote');
+  const jar = await cookies();
+  const h = await headers();
+  const existing = jar.get(VOTE_COOKIE)?.value;
+  const ip = h.get('cf-connecting-ip') || h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || '';
+  const result = await castVote({ slug, dir, deviceId: existing, ip });
+  if (result.deviceId !== existing) {
+    try {
+      jar.set(VOTE_COOKIE, result.deviceId, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: VOTE_COOKIE_MAX_AGE,
+        path: '/',
+      });
+    } catch {}
+  }
+  return { upvotes: result.upvotes, downvotes: result.downvotes };
 }
 
-export async function unvoteOnTool(slug: string, direction: 'up' | 'down'): Promise<{ upvotes: number; downvotes: number }> {
-  await connectDB();
-  const field = direction === 'up' ? 'upvotes' : 'downvotes';
-  const existing = await AINsfwToolStats.findOne({ slug: slugQuery(slug) }).lean() as any;
-  const key = existing?.slug || slug;
-  const doc = await AINsfwToolStats.findOneAndUpdate(
-    { slug: key },
-    { $inc: { [field]: -1 } },
-    { upsert: true, new: true },
-  ).lean() as any;
-  const upvotes = Math.max(0, doc.upvotes || 0);
-  const downvotes = Math.max(0, doc.downvotes || 0);
-  return { upvotes, downvotes };
+export async function voteOnTool(slug: string, direction: 'up' | 'down'): Promise<{ upvotes: number; downvotes: number }> {
+  return castVoteFromAction(slug, direction);
+}
+
+export async function unvoteOnTool(slug: string, _direction: 'up' | 'down'): Promise<{ upvotes: number; downvotes: number }> {
+  return castVoteFromAction(slug, null);
 }
 
 export async function adminSetToolVotes(
