@@ -3,6 +3,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import HeaderBanner from '@/components/HeaderBanner';
 import BestDirectoryRankCard from './BestDirectoryRankCard';
+import AinsfwRankList from './AinsfwRankList';
 import type { DirectoryPageConfig } from './config';
 import type { DirectoryRankItem } from './types';
 
@@ -43,12 +44,15 @@ export default function RankingPageView({
   browseAll,
   topBannerCampaigns = [],
 }: Props) {
-  const count = Math.min(items.length, 30);
+  const isAi = page.kind === 'ainsfw';
+  const count = isAi ? items.length : Math.min(items.length, 30);
   const h1Prefix =
     items.length > 0
       ? theBestTemplate.replace('{count}', String(count)).split('{category}')[0]
       : theBestFallback.split('{category}')[0];
-  const h1Suffix = (items.length > 0 ? theBestTemplate : theBestFallback).split('{category}')[1] || '';
+  const rawSuffix = (items.length > 0 ? theBestTemplate : theBestFallback).split('{category}')[1] || '';
+  // "AI NSFW AI Tools" reads double: drop the repeated "AI" when the label already has it.
+  const h1Suffix = /\bAI\b/.test(page.label) ? rawSuffix.replace(/^\s*AI\s+/, ' ') : rawSuffix;
 
   return (
     <div className="explore-page explore-bg explore-scanlines min-h-screen text-white relative">
@@ -58,7 +62,7 @@ export default function RankingPageView({
         <div className="w-full mb-8">
           <HeaderBanner campaigns={topBannerCampaigns} />
         </div>
-        <header className="text-center mb-16">
+        <header className={`text-center ${isAi ? 'mb-8' : 'mb-16'}`}>
           <div className="inline-block px-4 py-1 bg-[#c0392f]/20 text-[#c0392f] rounded-full text-sm font-bold mb-4 border border-[#c0392f]/30">
             {updatedLabel.replace('{month}', month).replace('{year}', String(year))}
           </div>
@@ -70,7 +74,9 @@ export default function RankingPageView({
           <p className="text-xl text-gray-400 max-w-2xl mx-auto">{heroIntro}</p>
         </header>
 
-        {items.length > 0 ? (
+        {items.length > 0 && isAi ? (
+          <AinsfwRankList items={items} ctaLabel={ctaLabel} />
+        ) : items.length > 0 ? (
           <div className="space-y-6 mb-16">
             {items.map((item, index) => (
               <BestDirectoryRankCard

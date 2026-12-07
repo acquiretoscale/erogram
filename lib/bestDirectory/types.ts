@@ -9,4 +9,8 @@ export type DirectoryRankItem = {
   country?: string;
   bookmarkKind: 'bot' | 'ainsfw' | 'explore';
   bookmarkId: string;
+  /** AI NSFW only: vote counts + pinned sponsor flag. */
+  upvotes?: number;
+  downvotes?: number;
+  sponsored?: boolean;
 };
