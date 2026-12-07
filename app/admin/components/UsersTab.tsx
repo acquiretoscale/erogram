@@ -31,11 +31,13 @@ export default function UsersTab() {
                 `curl -X POST ${window.location.origin}/api/publisher/listings \\`,
                 `  -H "Authorization: Bearer ${key}" \\`,
                 `  -H "Content-Type: application/json" \\`,
-                `  -d '{"section":"ainsfw","name":"Tool name","url":"https://example.com","category":"AI Girlfriend","description":"Short text"}'`,
+                user.canPublish
+                    ? `  -d '{"section":"ainsfw","name":"Tool name","url":"https://example.com","category":"AI Girlfriend","description":"Short text","publish":true,"dofollow":true,"featuredDuration":"30"}'`
+                    : `  -d '{"section":"ainsfw","name":"Tool name","url":"https://example.com","category":"AI Girlfriend","description":"Short text"}'`,
                 ``,
                 user.canPublish
-                    ? `section = "ainsfw" or "porn". Saves as a draft. Add "publish":true to go live.`
-                    : `section = "ainsfw" or "porn". Saves as a draft for review.`,
+                    ? `section: "ainsfw" or "porn". publish:true = live now (false = draft). dofollow:true only for paid clients. featuredDuration = boost days: "off", "7", "14", "30" or "lifetime".`
+                    : `section: "ainsfw" or "porn". Saves as a draft for review.`,
             ].join('\n');
             setApiKeyCopied(false);
             setApiKeyBrief({ username: user.username, text });
