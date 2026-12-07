@@ -24,7 +24,7 @@ export default function LazyClickableVideoAd({
   className = '',
   maxWidth = 504,
   aspectRatio = '16 / 9',
-  sponsored = true,
+  sponsored = false,
 }: LazyClickableVideoAdProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -121,7 +121,7 @@ export default function LazyClickableVideoAd({
       <Link
         href={href}
         target="_blank"
-        rel="sponsored noopener noreferrer"
+        rel="nofollow noopener noreferrer"
         className="group block overflow-hidden rounded-xl border border-white/10 shadow-[0_16px_40px_-20px_rgba(0,0,0,0.65)] cursor-pointer"
       >
         <video

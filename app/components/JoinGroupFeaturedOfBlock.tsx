@@ -52,7 +52,7 @@ export default function JoinGroupFeaturedOfBlock({ creator }: { creator: HomeFea
       <a
         href={creator.onlyfansUrl}
         target="_blank"
-        rel="sponsored noopener noreferrer"
+        rel="nofollow noopener noreferrer"
         onClick={onNavigateClick}
         className="group block no-underline focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00AFF0]/40 rounded-[1.35rem]"
       >

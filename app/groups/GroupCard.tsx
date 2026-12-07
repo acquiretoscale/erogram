@@ -392,7 +392,7 @@ export default function GroupCard({ group, isFeatured = false, isIndex = 0, shou
                                             ? `/bots/${group.slug}`
                                             : `/${group.slug}`}
                             target="_blank"
-                            rel={group.isAdvertisement ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+                            rel={group.isAdvertisement ? "nofollow noopener noreferrer" : "noopener noreferrer"}
                             className={`group/btn relative w-full flex items-center justify-center gap-1.5 overflow-hidden font-black active:scale-[0.98] rounded-xl py-2 sm:py-2.5 px-3`}
                             style={lockedPremium
                                 ? {

@@ -52,6 +52,7 @@ function mapSubmissionToTool(d: {
   websiteUrl?: string;
   metaTitle?: string;
   metaDescription?: string;
+  dofollow?: boolean;
 }): AINsfwTool {
   return {
     slug: d.slug || toolSlug(d.category, d.name),
@@ -73,6 +74,7 @@ function mapSubmissionToTool(d: {
     sourceUrl: d.websiteUrl || '',
     metaTitle: d.metaTitle || '',
     metaDescription: d.metaDescription || '',
+    dofollow: !!d.dofollow,
   };
 }
 
@@ -378,6 +380,7 @@ export default async function AINsfwToolPage({ params }: PageProps) {
         topAdCampaigns={topAdCampaigns}
         browseCategories={browseCategories}
         topBannerCampaigns={topBannerCampaigns}
+        visitRel={isPaidClientTool(aiTool.slug) || aiTool.dofollow ? 'noopener noreferrer' : 'nofollow noopener noreferrer'}
       />
     </>
   );

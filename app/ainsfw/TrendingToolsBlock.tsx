@@ -132,7 +132,7 @@ export default function TrendingToolsBlock({
                 key={item.slug}
                 href={item.href}
                 target="_blank"
-                rel="nofollow sponsored noopener noreferrer"
+                rel="nofollow noopener noreferrer"
                 onClick={(event) => {
                   if (editing) {
                     event.preventDefault();
@@ -156,7 +156,7 @@ export default function TrendingToolsBlock({
               key={item.slug}
               href={item.href}
               target="_blank"
-              rel="nofollow sponsored noopener noreferrer"
+              rel="nofollow noopener noreferrer"
               onClick={(event) => {
                 if (editing) {
                   event.preventDefault();
