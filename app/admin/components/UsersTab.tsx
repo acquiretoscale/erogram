@@ -26,14 +26,16 @@ export default function UsersTab() {
         try {
             const { key } = await generatePublisherApiKey(localStorage.getItem('token') || '', user._id);
             const text = [
-                `Erogram publisher API (${user.username}, ${user.canPublish ? 'can publish' : 'drafts only'})`,
-                `POST ${window.location.origin}/api/publisher/listings`,
-                `Authorization: Bearer ${key}`,
-                `Content-Type: application/json`,
+                `You can add listings to erogramx.com with this key. Keep it secret.`,
                 ``,
-                `{"section":"ainsfw","name":"Tool name","url":"https://example.com","category":"AI Girlfriend","description":"Short text","dofollow":false,"publish":false}`,
+                `curl -X POST ${window.location.origin}/api/publisher/listings \\`,
+                `  -H "Authorization: Bearer ${key}" \\`,
+                `  -H "Content-Type: application/json" \\`,
+                `  -d '{"section":"ainsfw","name":"Tool name","url":"https://example.com","category":"AI Girlfriend","description":"Short text"}'`,
                 ``,
-                `section: "ainsfw" or "porn". publish:true only works if this account can publish; otherwise it saves a draft for review.`,
+                user.canPublish
+                    ? `section = "ainsfw" or "porn". Saves as a draft. Add "publish":true to go live.`
+                    : `section = "ainsfw" or "porn". Saves as a draft for review.`,
             ].join('\n');
             setApiKeyCopied(false);
             setApiKeyBrief({ username: user.username, text });
@@ -121,21 +123,16 @@ export default function UsersTab() {
     return (
         <div className="space-y-6">
             {apiKeyBrief && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-                    <div className="w-full max-w-2xl rounded-2xl border border-white/10 bg-[#111] p-6 space-y-4">
-                        <h3 className="text-lg font-bold text-white">API key for {apiKeyBrief.username}</h3>
-                        <p className="text-sm text-amber-400">Shown only once. Copy it now and paste it to the agent or into Cursor.</p>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setApiKeyBrief(null)}>
+                    <div className="w-full max-w-2xl rounded-2xl border border-white/10 bg-[#111] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
                         <textarea readOnly value={apiKeyBrief.text} rows={9} onFocus={(e) => e.target.select()}
                             className="w-full rounded-lg bg-black/60 border border-white/10 p-3 text-xs font-mono text-gray-200" />
-                        <div className="flex justify-end gap-2">
-                            <button onClick={() => setApiKeyBrief(null)} className="px-4 py-2 rounded-lg bg-white/5 text-gray-300 text-sm">Close</button>
-                            <button
-                                onClick={() => { navigator.clipboard.writeText(apiKeyBrief.text); setApiKeyCopied(true); }}
-                                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold"
-                            >
-                                {apiKeyCopied ? 'Copied ✓' : 'Copy'}
-                            </button>
-                        </div>
+                        <button
+                            onClick={() => { navigator.clipboard.writeText(apiKeyBrief.text); setApiKeyCopied(true); }}
+                            className="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                        >
+                            {apiKeyCopied ? 'Copied ✓' : 'Copy'}
+                        </button>
                     </div>
                 </div>
             )}
@@ -393,6 +390,14 @@ export default function UsersTab() {
                                                     {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}
                                                 </td>
                                                 <td className="px-6 py-4 text-right">
+                                                    {user.isPublisher && !user.isAdmin && (
+                                                        <button
+                                                            onClick={() => handleApiKey(user)}
+                                                            className="mb-1 px-3 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 text-xs font-bold whitespace-nowrap"
+                                                        >
+                                                            🔑 API key
+                                                        </button>
+                                                    )}
                                                     <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                         <button
                                                             onClick={() => handleEdit(user)}
@@ -401,15 +406,6 @@ export default function UsersTab() {
                                                         >
                                                             ✏️
                                                         </button>
-                                                        {user.isPublisher && !user.isAdmin && (
-                                                            <button
-                                                                onClick={() => handleApiKey(user)}
-                                                                className="p-2 hover:bg-emerald-500/20 text-emerald-400 rounded-lg transition-colors"
-                                                                title="API key"
-                                                            >
-                                                                🔑
-                                                            </button>
-                                                        )}
                                                         <button
                                                             onClick={() => handleDelete(user._id)}
                                                             className="p-2 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors"
