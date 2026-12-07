@@ -2,6 +2,8 @@
 
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import { randomBytes } from 'crypto';
+import { API_KEY_PREFIX, hashApiKey } from '@/lib/auth/publisherAccess';
 import connectDB from '@/lib/db/mongodb';
 import { User, Bookmark, BookmarkFolder } from '@/lib/models';
 
@@ -55,11 +57,29 @@ export async function updateUser(token: string, id: string, data: Record<string,
   delete updateData._id;
   delete updateData.__v;
   delete updateData.createdAt;
+  delete updateData.apiKeyHash;
   updateData.updatedAt = new Date();
 
   const user = await User.findByIdAndUpdate(id, updateData, { new: true, runValidators: true }).select('-password').lean();
   if (!user) throw new Error('User not found');
   return JSON.parse(JSON.stringify(user));
+}
+
+/**
+ * Make a permanent API key: the admin's own (no id) or a publisher account's. Shown once; only its hash is stored.
+ * Making a new key replaces the old one (that is how a key is revoked).
+ */
+export async function generatePublisherApiKey(token: string, id?: string) {
+  const admin = await authenticateAdmin(token);
+  if (!admin) throw new Error('Unauthorized');
+
+  await connectDB();
+  const key = API_KEY_PREFIX + randomBytes(24).toString('hex');
+  // No id = the admin's own key (full publish rights). With an id = a publisher account's key.
+  const filter = id ? { _id: id, isPublisher: true, isAdmin: { $ne: true } } : { _id: admin._id };
+  const user = await User.findOneAndUpdate(filter, { apiKeyHash: hashApiKey(key) }).select('_id').lean();
+  if (!user) throw new Error('Set the role to Publisher first');
+  return { key };
 }
 
 export async function deleteUser(token: string, id: string) {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { getUsers, updateUser, deleteUser, getBookmarkStats } from '@/lib/actions/adminUsers';
+import { getUsers, updateUser, deleteUser, getBookmarkStats, generatePublisherApiKey } from '@/lib/actions/adminUsers';
 
 type PremiumFilter = 'all' | 'premium' | 'free';
 
@@ -18,6 +18,35 @@ export default function UsersTab() {
     const [premiumFilter, setPremiumFilter] = useState<PremiumFilter>('all');
     const [editingUser, setEditingUser] = useState<string | null>(null);
     const [editFormData, setEditFormData] = useState<any>({});
+    const [apiKeyBrief, setApiKeyBrief] = useState<{ username: string; text: string } | null>(null);
+    const [apiKeyCopied, setApiKeyCopied] = useState(false);
+
+    /** user = a publisher row. No user = my own admin key, with full publish rights. */
+    const handleApiKey = async (rowUser?: any) => {
+        const user = rowUser || { username: 'me', canPublish: true };
+        if (!confirm(rowUser ? `Make a new API key for ${user.username}? Any old key stops working.` : 'Make a new API key? Any old key stops working.')) return;
+        try {
+            const { key } = await generatePublisherApiKey(localStorage.getItem('token') || '', rowUser?._id);
+            const text = [
+                `You can add listings to erogramx.com with this key. Keep it secret.`,
+                ``,
+                `curl -X POST ${window.location.origin}/api/publisher/listings \\`,
+                `  -H "Authorization: Bearer ${key}" \\`,
+                `  -H "Content-Type: application/json" \\`,
+                user.canPublish
+                    ? `  -d '{"section":"ainsfw","name":"Tool name","url":"https://example.com","category":"AI Girlfriend","description":"Short text","publish":true,"dofollow":true,"featuredDuration":"30"}'`
+                    : `  -d '{"section":"ainsfw","name":"Tool name","url":"https://example.com","category":"AI Girlfriend","description":"Short text"}'`,
+                ``,
+                user.canPublish
+                    ? `section: "ainsfw" or "porn". publish:true = live now (false = draft). dofollow:true only for paid clients. featuredDuration = boost days: "off", "7", "14", "30" or "lifetime".`
+                    : `section: "ainsfw" or "porn". Saves as a draft for review.`,
+            ].join('\n');
+            setApiKeyCopied(false);
+            setApiKeyBrief({ username: user.username, text });
+        } catch (err: any) {
+            alert(err.message || 'Failed to make key');
+        }
+    };
     const [bkStats, setBkStats] = useState<{ totalBookmarks: number; totalFolders: number; usersWithBookmarks: number; groupBookmarks: number; botBookmarks: number } | null>(null);
 
     useEffect(() => {
@@ -97,6 +126,26 @@ export default function UsersTab() {
 
     return (
         <div className="space-y-6">
+            {apiKeyBrief && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setApiKeyBrief(null)}>
+                    <div className="w-full max-w-2xl rounded-2xl border border-white/10 bg-[#111] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+                        <textarea readOnly value={apiKeyBrief.text} rows={9} onFocus={(e) => e.target.select()}
+                            className="w-full rounded-lg bg-black/60 border border-white/10 p-3 text-xs font-mono text-gray-200" />
+                        <button
+                            onClick={() => { navigator.clipboard.writeText(apiKeyBrief.text); setApiKeyCopied(true); }}
+                            className="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                        >
+                            {apiKeyCopied ? 'Copied ✓' : 'Copy'}
+                        </button>
+                    </div>
+                </div>
+            )}
+            <button
+                onClick={() => handleApiKey()}
+                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold"
+            >
+                🔑 API key
+            </button>
             <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
                     <h1 className="text-3xl font-black text-white mb-1">Users</h1>
@@ -351,6 +400,14 @@ export default function UsersTab() {
                                                     {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}
                                                 </td>
                                                 <td className="px-6 py-4 text-right">
+                                                    {user.isPublisher && !user.isAdmin && (
+                                                        <button
+                                                            onClick={() => handleApiKey(user)}
+                                                            className="mb-1 px-3 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 text-xs font-bold whitespace-nowrap"
+                                                        >
+                                                            🔑 API key
+                                                        </button>
+                                                    )}
                                                     <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                         <button
                                                             onClick={() => handleEdit(user)}
