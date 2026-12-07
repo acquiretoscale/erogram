@@ -12,3 +12,9 @@ export function pickTagHashtagAlt(tags: string[] | undefined, index = 0): string
   if (!tags?.length) return '#ai-nsfw';
   return tagToHashtag(tags[Math.abs(index) % tags.length]);
 }
+
+/** SEO alt: "<Tool name> <Category>", numbered after the first image. */
+export function toolImageAlt(tool: { name: string; category?: string }, index = 0): string {
+  const base = `${tool.name} ${tool.category || 'AI NSFW'}`.trim();
+  return index > 0 ? `${base} ${index + 1}` : base;
+}

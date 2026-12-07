@@ -23,7 +23,7 @@ import AinsfwHeaderActions from '@/components/AinsfwHeaderActions';
 import FlameReviewSection from '@/components/FlameReviewSection';
 import { CANONICAL_BASE } from '@/lib/seo/socialMeta';
 import VerifiedBadge from '@/components/VerifiedBadge';
-import { pickTagHashtagAlt } from '@/lib/ainsfw/imageAlt';
+import { pickTagHashtagAlt, toolImageAlt } from '@/lib/ainsfw/imageAlt';
 import { AINSFW_REVIEW_EXAMPLE_VIDEOS, getAinsfwToolPreviewVideo } from '@/lib/ainsfw/toolPreviewVideos';
 import { ainsfwCtaButtonClass } from '@/lib/ainsfw/ctaButton';
 import { resolveAinsfwOutbound } from '@/lib/ainsfw/outboundUrl';
@@ -582,7 +582,7 @@ function renderReviewParagraphs(
                 poster={opts.previewVideo.poster}
                 toolName={tool.name}
                 toolCategory={tool.category}
-                posterAlt={pickTagHashtagAlt(tool.tags, 0)}
+                posterAlt={toolImageAlt(tool, 0)}
                 onVisit={opts.onVisit}
                 isRedirecting={opts.isRedirecting}
                 largeReviewCta
@@ -601,7 +601,7 @@ function renderReviewParagraphs(
                 poster={example.poster}
                 toolName={tool.name}
                 toolCategory={tool.category}
-                posterAlt={pickTagHashtagAlt(tool.tags, ctx.exampleVideoIdx)}
+                posterAlt={toolImageAlt(tool, ctx.exampleVideoIdx)}
                 onVisit={opts.onVisit}
                 isRedirecting={opts.isRedirecting}
                 largeReviewCta
@@ -621,7 +621,7 @@ function renderReviewParagraphs(
           >
             <img
               src={gallery[imgIdx]}
-              alt={pickTagHashtagAlt(tool.tags, imgIdx)}
+              alt={toolImageAlt(tool, imgIdx)}
               title={`${tool.name} - ${tool.category}`}
               className="w-full h-full object-cover"
               loading="lazy"
@@ -928,13 +928,13 @@ export default function ToolDetailClient({ tool, fullReview, showVerified = fals
                       poster={previewVideo.poster}
                       toolName={tool.name}
                       toolCategory={tool.category}
-                      posterAlt={pickTagHashtagAlt(tool.tags, 0)}
+                      posterAlt={toolImageAlt(tool, 0)}
                       onVisit={handleVisit}
                       isRedirecting={isRedirecting}
                       categoryBadge={
                         <AinsfwVideoListingBadge
                           src={imageSrc}
-                          alt={pickTagHashtagAlt(tool.tags, 0)}
+                          alt={toolImageAlt(tool, 0)}
                           title={imageHoverTitle}
                           className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg"
                         />
@@ -965,7 +965,7 @@ export default function ToolDetailClient({ tool, fullReview, showVerified = fals
                         >
                           <img
                             src={src}
-                            alt={pickTagHashtagAlt(tool.tags, i)}
+                            alt={toolImageAlt(tool, i)}
                             title={imageHoverTitle}
                             className="w-full h-full object-cover"
                             loading={i < 4 ? 'eager' : 'lazy'}
@@ -994,7 +994,7 @@ export default function ToolDetailClient({ tool, fullReview, showVerified = fals
                   >
                     <img
                       src={src}
-                      alt={pickTagHashtagAlt(tool.tags, i)}
+                      alt={toolImageAlt(tool, i)}
                       title={imageHoverTitle}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
@@ -1286,7 +1286,7 @@ export default function ToolDetailClient({ tool, fullReview, showVerified = fals
                                 poster={aislutLastVideo.poster}
                                 toolName={tool.name}
                                 toolCategory={tool.category}
-                                posterAlt={pickTagHashtagAlt(tool.tags, 2)}
+                                posterAlt={toolImageAlt(tool, 2)}
                                 onVisit={handleVisit}
                                 isRedirecting={isRedirecting}
                                 largeReviewCta
@@ -1462,7 +1462,7 @@ export default function ToolDetailClient({ tool, fullReview, showVerified = fals
           </button>
           <img
             src={lightboxSrc}
-            alt={pickTagHashtagAlt(tool.tags, 0)}
+            alt={toolImageAlt(tool, 0)}
             className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           />

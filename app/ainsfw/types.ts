@@ -48,6 +48,8 @@ export interface AINsfwTool {
   createdAt?: string;
   /** Set by publisher per client deal. */
   dofollow?: boolean;
+  metaTitle?: string;
+  metaDescription?: string;
 }
 
 export type AINsfwCategory = 'All' | AINsfwToolCategory;

@@ -46,6 +46,8 @@ export async function submitPublisherDraft(
     featuredDuration?: 'off' | '7' | '14' | '30' | 'lifetime';
     dofollow?: boolean;
     publish?: boolean;
+    metaTitle?: string;
+    metaDescription?: string;
     reviewIntro?: string;
     reviewBlocks?: { title: string; body: string }[];
   },
@@ -78,6 +80,8 @@ export async function submitPublisherDraft(
     const created = await AINsfwSubmission.create({
       dofollow: !!input.dofollow,
       createdByName: who.username,
+      metaTitle: (input.metaTitle || '').trim().slice(0, 70),
+      metaDescription: (input.metaDescription || '').trim().slice(0, 170),
       name,
       slug,
       category: primary,

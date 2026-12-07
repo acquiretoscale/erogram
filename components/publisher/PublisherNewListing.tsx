@@ -34,6 +34,8 @@ export default function PublisherNewListing({ onClose }: { onClose: () => void }
   const [cover, setCover] = useState<File | null>(null);
   const [gallery, setGallery] = useState<File[]>([]);
   const [dofollow, setDofollow] = useState(false);
+  const [metaTitle, setMetaTitle] = useState('');
+  const [metaDescription, setMetaDescription] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
@@ -81,6 +83,8 @@ export default function PublisherNewListing({ onClose }: { onClose: () => void }
         reviewBlocks: section === 'ainsfw' ? reviewBlocks : undefined,
         dofollow,
         publish,
+        metaTitle: section === 'ainsfw' ? metaTitle : undefined,
+        metaDescription: section === 'ainsfw' ? metaDescription : undefined,
       });
       if (section === 'ainsfw' && result.slug) {
         if (cover) {
@@ -155,6 +159,12 @@ export default function PublisherNewListing({ onClose }: { onClose: () => void }
             )}
 
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} placeholder="Description" className={`${field} resize-y`} />
+            {section === 'ainsfw' ? (
+              <>
+                <input value={metaTitle} onChange={(e) => setMetaTitle(e.target.value)} maxLength={70} placeholder="SEO title (optional, auto if blank)" className={field} />
+                <input value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} maxLength={170} placeholder="SEO description (optional, auto if blank)" className={field} />
+              </>
+            ) : null}
 
             {section === 'ainsfw' && (
               <>

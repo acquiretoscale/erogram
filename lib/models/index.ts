@@ -1439,6 +1439,9 @@ const ainsfwSubmissionSchema = new Schema(
     dofollow: { type: Boolean, default: false },
     /** Who saved it (publisher username), for the review page. */
     createdByName: { type: String, default: '' },
+    /** Optional SEO overrides from the publisher form (blank = auto). */
+    metaTitle: { type: String, default: '' },
+    metaDescription: { type: String, default: '' },
     description: { type: String, required: true },
     image: { type: String, default: '/assets/image.jpg' },
     websiteUrl: { type: String, required: true },

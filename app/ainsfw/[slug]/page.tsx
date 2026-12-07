@@ -18,7 +18,7 @@ import { getPopulatedHubCategories, mergeCategoryPageTools } from '@/lib/ainsfw/
 import { pickRecentCategoryTools, RECENT_POOL_LIMIT } from '@/app/ainsfw/recentCategoryTools';
 import { getAuthorBySlug } from '@/lib/actions/authors';
 import { getAinsfwCategoryMeta, getAinsfwMetaDescription, getAinsfwMetaTitle } from '@/lib/ainsfw/metaDescriptions';
-import { pickTagHashtagAlt } from '@/lib/ainsfw/imageAlt';
+import { pickTagHashtagAlt, toolImageAlt } from '@/lib/ainsfw/imageAlt';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
 import { getLocale, getPathname } from '@/lib/i18n/server';
 
@@ -50,6 +50,8 @@ function mapSubmissionToTool(d: {
   payment?: string[];
   tryNowUrl?: string;
   websiteUrl?: string;
+  metaTitle?: string;
+  metaDescription?: string;
 }): AINsfwTool {
   return {
     slug: d.slug || toolSlug(d.category, d.name),
@@ -69,6 +71,8 @@ function mapSubmissionToTool(d: {
     payment: d.payment || [],
     tryNowUrl: d.tryNowUrl || d.websiteUrl || '',
     sourceUrl: d.websiteUrl || '',
+    metaTitle: d.metaTitle || '',
+    metaDescription: d.metaDescription || '',
   };
 }
 
@@ -136,10 +140,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const toolImgUrl = aiTool.image.startsWith('http') ? aiTool.image : `${CANONICAL_BASE}${aiTool.image}`;
 
     const customTitle = getAinsfwMetaTitle(aiTool.slug);
-    const title = customTitle ?? `${aiTool.name} Review — Best ${aiTool.category} Tool 2026`;
+    const title = customTitle ?? (aiTool.metaTitle || null) ?? `${aiTool.name} Review — Best ${aiTool.category} Tool 2026`;
 
     const masterDesc = getAinsfwMetaDescription(aiTool.slug);
-    const toolDesc = masterDesc || (aiTool.description ? aiTool.description.slice(0, 157) + (aiTool.description.length > 157 ? '...' : '') : '');
+    const toolDesc = masterDesc || aiTool.metaDescription || (aiTool.description ? aiTool.description.slice(0, 157) + (aiTool.description.length > 157 ? '...' : '') : '');
 
     return {
       title,
@@ -153,7 +157,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         url: toolPageUrl,
         type: 'website',
         image: toolImgUrl,
-        imageAlt: pickTagHashtagAlt(aiTool.tags, 0),
+        imageAlt: toolImageAlt(aiTool, 0),
       }),
     };
   }

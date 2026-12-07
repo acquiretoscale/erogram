@@ -10,7 +10,7 @@ import { voteOnTool, unvoteOnTool, submitReview, trackAinsfwToolClick } from '@/
 import type { ToolReviewData } from '@/lib/actions/ainsfw';
 import type { ToolStatsData } from '@/lib/actions/ainsfw';
 import { trackClick, trackImpression } from '@/lib/actions/campaigns';
-import { pickTagHashtagAlt } from '@/lib/ainsfw/imageAlt';
+import { pickTagHashtagAlt, toolImageAlt } from '@/lib/ainsfw/imageAlt';
 import { resolveGallery } from '@/lib/ainsfw/toolContent';
 import { getAinsfwToolPreviewVideo } from '@/lib/ainsfw/toolPreviewVideos';
 import { requestHubVideoPlay, releaseHubVideoPlay } from '@/lib/ainsfw/hubVideoPlayManager';
@@ -176,7 +176,7 @@ export default function ToolCard({ tool, index, initialStats, onVoteChange, feat
     setCanEdit(localStorage.getItem('isAdmin') === 'true' || localStorage.getItem('isPublisher') === 'true');
   }, []);
   const imageHoverTitle = `${tool.name} - ${tool.category}`;
-  const galleryImageAlt = (idx: number) => pickTagHashtagAlt(tool.tags, idx);
+  const galleryImageAlt = (idx: number) => toolImageAlt(tool, idx);
   const placeholder = '/assets/image.jpg';
   const featuredCover = (initialStats?.imageOverride || tool.image || '').trim();
   const mainImg = featuredCover && (featuredCover.startsWith('https://') || featuredCover.startsWith('/'))
