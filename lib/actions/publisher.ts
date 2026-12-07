@@ -48,6 +48,8 @@ export async function submitPublisherDraft(
     description?: string;
     ctaText?: string;
     featuredDuration?: 'off' | '7' | '14' | '30' | 'lifetime';
+    dofollow?: boolean;
+    publish?: boolean;
     reviewIntro?: string;
     reviewBlocks?: { title: string; body: string }[];
   },
@@ -75,7 +77,8 @@ export async function submitPublisherDraft(
     const days = duration === '7' || duration === '14' || duration === '30' ? Number(duration) : 0;
     const featured = duration !== 'off';
     const featuredExpiresAt = days ? new Date(Date.now() + days * 24 * 60 * 60 * 1000) : null;
-    await AINsfwSubmission.create({
+    const created = await AINsfwSubmission.create({
+      dofollow: !!input.dofollow,
       name,
       slug,
       category: primary,
@@ -114,8 +117,9 @@ export async function submitPublisherDraft(
       },
       { upsert: true },
     );
+    if (input.publish) await approveAinsfwDraft(token, String(created._id));
     revalidatePath('/admin/ainsfw');
-    return { ok: true as const, where: 'AI NSFW', slug };
+    return { ok: true as const, where: 'AI NSFW', slug, published: !!input.publish };
   }
 
   const porn = EXPLORE_CATEGORIES.find((c) => c.slug === input.category);
@@ -140,9 +144,14 @@ export async function submitPublisherDraft(
     description,
     isCustom: true,
     hidden: true,
+    dofollow: !!input.dofollow,
   });
+  if (input.publish) {
+    const { approveExploreDraft } = await import('@/lib/actions/exploreAdmin');
+    await approveExploreDraft(token, porn.slug, siteKey);
+  }
   revalidatePath('/best-porn');
-  return { ok: true as const, where: 'Porn websites', slug: siteKey };
+  return { ok: true as const, where: 'Porn websites', slug: siteKey, published: !!input.publish };
 }
 
 export async function listAinsfwDrafts(token: string) {
@@ -163,7 +172,7 @@ export async function listAinsfwDrafts(token: string) {
 }
 
 export async function approveAinsfwDraft(token: string, id: string) {
-  if (!(await isAdminToken(token))) throw new Error('Unauthorized');
+  if (!(await isPublisherToken(token))) throw new Error('Unauthorized');
   await connectDB();
   const doc = await AINsfwSubmission.findByIdAndUpdate(
     id,

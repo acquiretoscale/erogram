@@ -169,7 +169,7 @@ function ToolCardPreviewVideo({
 
 export default function ToolCard({ tool, index, initialStats, onVoteChange, featured, campaignId, verified = false, light = false, spotlight = false, hubCta = false, outboundCta = false, listingHref, compact = false }: ToolCardProps) {
   const detailHref = listingHref || `/ainsfw/${tool.slug}`;
-  const listingRel = ainsfwListingLinkRel(tool.createdAt);
+  const listingRel = tool.dofollow ? 'noopener' : ainsfwListingLinkRel(tool.createdAt);
   const { t } = useTranslation();
   const [canEdit, setCanEdit] = useState(false);
   useEffect(() => {

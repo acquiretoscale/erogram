@@ -3,7 +3,7 @@
 import jwt from 'jsonwebtoken';
 import { revalidatePath } from 'next/cache';
 import connectDB from '@/lib/db/mongodb';
-import { LinkExchangePartner, User } from '@/lib/models';
+import { ExploreSiteOverride, LinkExchangePartner, User } from '@/lib/models';
 import { LINK_EXCHANGE_PARTNERS } from '@/lib/partners/linkExchangePartners';
 import {
   exploreListingOutboundRel,
@@ -72,6 +72,8 @@ export async function resolveExploreListingVisitRel(listingSlug: string): Promis
       .select('_id')
       .lean();
     if (linked) return 'noopener noreferrer';
+    const chosen = await ExploreSiteOverride.findOne({ siteKey: slug, dofollow: true }).select('_id').lean();
+    if (chosen) return 'noopener noreferrer';
   } catch {
     /* ignore */
   }

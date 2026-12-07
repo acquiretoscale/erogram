@@ -1433,6 +1433,8 @@ const ainsfwSubmissionSchema = new Schema(
     category: { type: String, required: true },
     categories: { type: [String], default: [] },
     vendor: { type: String, default: '' },
+    /** Publisher choice per client deal: keep outbound links dofollow. */
+    dofollow: { type: Boolean, default: false },
     description: { type: String, required: true },
     image: { type: String, default: '/assets/image.jpg' },
     websiteUrl: { type: String, required: true },
@@ -1587,6 +1589,8 @@ const exploreSiteOverrideSchema = new Schema(
     image: { type: String, default: '' },
     hidden: { type: Boolean, default: false },
     isCustom: { type: Boolean, default: false },
+    /** Publisher choice per client deal: keep the Visit link dofollow. */
+    dofollow: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

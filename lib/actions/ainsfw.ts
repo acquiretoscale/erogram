@@ -650,6 +650,7 @@ function mapPaidSubmission(d: any): AINsfwTool & { createdAt?: string } {
     tryNowUrl: d.tryNowUrl || d.websiteUrl,
     sourceUrl: d.websiteUrl,
     createdAt: at ? new Date(at).toISOString() : undefined,
+    dofollow: !!d.dofollow,
     submissionTier: d.submissionTier,
   };
 }
@@ -658,7 +659,7 @@ export async function getApprovedSubmissions(existingSlugs?: Set<string>): Promi
   await connectDB();
   const docs = await AINsfwSubmission.find(
     { status: 'approved', paymentStatus: 'paid', unlisted: { $ne: true } },
-    { slug: 1, name: 1, category: 1, categories: 1, submissionTier: 1, vendor: 1, description: 1, image: 1, tags: 1, subscription: 1, payment: 1, tryNowUrl: 1, websiteUrl: 1, createdAt: 1, paidAt: 1 },
+    { slug: 1, name: 1, category: 1, categories: 1, submissionTier: 1, vendor: 1, description: 1, image: 1, tags: 1, subscription: 1, payment: 1, tryNowUrl: 1, websiteUrl: 1, createdAt: 1, paidAt: 1, dofollow: 1 },
   ).lean() as any[];
 
   return docs

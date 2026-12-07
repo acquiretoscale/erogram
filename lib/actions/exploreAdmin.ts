@@ -338,7 +338,7 @@ export async function listExploreDrafts(token: string) {
 
 export async function approveExploreDraft(token: string, categorySlug: string, siteKey: string) {
   const admin = await authenticateAdmin(token);
-  if (!admin) throw new Error('Unauthorized');
+  if (!admin && !(await isPublisherToken(token))) throw new Error('Unauthorized');
   await connectDB();
   const row = await ExploreSiteOverride.findOneAndUpdate(
     { categorySlug, siteKey, isCustom: true, hidden: true },

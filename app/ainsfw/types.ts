@@ -46,6 +46,8 @@ export interface AINsfwTool {
   ctaText?: string;
   /** When this listing was added. Used for the 8-day follow window. */
   createdAt?: string;
+  /** Set by publisher per client deal. */
+  dofollow?: boolean;
 }
 
 export type AINsfwCategory = 'All' | AINsfwToolCategory;

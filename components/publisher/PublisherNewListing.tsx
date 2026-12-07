@@ -33,6 +33,7 @@ export default function PublisherNewListing({ onClose }: { onClose: () => void }
   const [reviewBlocks, setReviewBlocks] = useState<{ title: string; body: string }[]>([{ title: '', body: '' }]);
   const [cover, setCover] = useState<File | null>(null);
   const [gallery, setGallery] = useState<File[]>([]);
+  const [dofollow, setDofollow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
@@ -53,7 +54,7 @@ export default function PublisherNewListing({ onClose }: { onClose: () => void }
     });
   };
 
-  const save = async () => {
+  const save = async (publish: boolean) => {
     setBusy(true);
     setError('');
     try {
@@ -69,6 +70,8 @@ export default function PublisherNewListing({ onClose }: { onClose: () => void }
         featuredDuration: section === 'ainsfw' ? featuredDuration : undefined,
         reviewIntro: section === 'ainsfw' ? reviewIntro : undefined,
         reviewBlocks: section === 'ainsfw' ? reviewBlocks : undefined,
+        dofollow,
+        publish,
       });
       if (section === 'ainsfw' && result.slug) {
         if (cover) {
@@ -84,9 +87,11 @@ export default function PublisherNewListing({ onClose }: { onClose: () => void }
           if ('error' in uploaded) throw new Error(uploaded.error);
         }
       }
-      setDone(section === 'ainsfw'
-        ? 'Saved as a draft. It sits at the top of AI NSFW until you approve it.'
-        : 'Saved as a draft. You approve it at the top of Porn websites.');
+      setDone(publish
+        ? "Published. It's live now."
+        : section === 'ainsfw'
+          ? 'Saved as a draft. It sits at the top of AI NSFW until you approve it.'
+          : 'Saved as a draft. You approve it at the top of Porn websites.');
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Could not save');
     } finally {
@@ -115,6 +120,10 @@ export default function PublisherNewListing({ onClose }: { onClose: () => void }
             </div>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className={field} />
             <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" className={field} />
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setDofollow(false)} className={`py-2 rounded-lg text-xs font-black uppercase ${!dofollow ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>Nofollow</button>
+              <button type="button" onClick={() => setDofollow(true)} className={`py-2 rounded-lg text-xs font-black uppercase ${dofollow ? 'bg-white text-black' : 'bg-white/10 text-white'}`}>Dofollow</button>
+            </div>
 
             {section === 'porn' ? (
               <select value={pornCategory} onChange={(e) => setPornCategory(e.target.value)} className={field}>
@@ -173,9 +182,14 @@ export default function PublisherNewListing({ onClose }: { onClose: () => void }
             )}
 
             {error ? <p className="text-sm font-semibold text-red-400">{error}</p> : null}
-            <button type="button" disabled={busy} onClick={() => void save()} className="w-full py-2.5 rounded-lg bg-white text-black text-sm font-black disabled:opacity-50">
-              {busy ? 'Saving…' : 'Save draft'}
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" disabled={busy} onClick={() => void save(false)} className="py-2.5 rounded-lg bg-white/10 text-white text-sm font-black disabled:opacity-50">
+                {busy ? 'Saving…' : 'Save draft'}
+              </button>
+              <button type="button" disabled={busy} onClick={() => void save(true)} className="py-2.5 rounded-lg bg-white text-black text-sm font-black disabled:opacity-50">
+                {busy ? 'Saving…' : 'Publish'}
+              </button>
+            </div>
           </div>
         )}
       </div>
