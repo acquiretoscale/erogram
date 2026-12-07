@@ -621,14 +621,11 @@ export default function ToolCard({ tool, index, initialStats, onVoteChange, feat
                 Edit
               </Link>
             ) : null}
+            {/* Card body + "More details" always open our listing page; only the Try Now button goes out. */}
             <a
-              href={outboundCta && hubSiteIsLink ? hubSiteUrl : detailHref}
+              href={detailHref}
               target="_blank"
-              rel={outboundCta && hubSiteIsLink ? 'nofollow noopener noreferrer' : listingRel}
-              onClick={outboundCta && hubSiteIsLink ? () => {
-                void trackAinsfwToolClick(tool.slug);
-                if (campaignId) trackClick(campaignId, 'ainsfw-featured');
-              } : undefined}
+              rel={listingRel}
               className="flex flex-col flex-grow min-h-0"
             >
             <div
@@ -774,7 +771,10 @@ export default function ToolCard({ tool, index, initialStats, onVoteChange, feat
                     href={hubSiteUrl}
                     target="_blank"
                     rel="nofollow noopener noreferrer"
-                    onClick={() => { void trackAinsfwToolClick(tool.slug); }}
+                    onClick={() => {
+                      void trackAinsfwToolClick(tool.slug);
+                      if (campaignId) trackClick(campaignId, 'ainsfw-featured');
+                    }}
                     className="flex items-center justify-center w-full min-h-[44px] py-3 px-2 bg-[#e8307e] text-white text-[13px] sm:text-sm font-black uppercase tracking-wide whitespace-nowrap leading-none rounded-none border-[3px] border-black shadow-[4px_4px_0_0_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_#000] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-[transform,box-shadow] duration-75"
                   >
                     {ctaLabel}
