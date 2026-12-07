@@ -147,7 +147,7 @@ export default function AinsfwRankList({ items, ctaLabel }: { items: DirectoryRa
                     <Link href={item.href} className="hover:text-[#c0392f]">{item.name}</Link>
                   </h2>
                   {sponsored ? (
-                    <span className="px-1.5 py-0.5 rounded bg-amber-400 text-[10px] font-black uppercase tracking-wider text-black">Sponsored</span>
+                    <span className="px-1.5 py-0.5 rounded bg-amber-400 text-[10px] font-black uppercase tracking-wider text-black">Featured</span>
                   ) : null}
                 </div>
                 {item.category ? (
