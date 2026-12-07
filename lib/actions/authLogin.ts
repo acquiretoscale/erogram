@@ -38,6 +38,7 @@ export async function loginWithEmail(email: string, password: string) {
     username: user.username,
     isAdmin: !!user.isAdmin,
     isPublisher: !!user.isPublisher,
+    canPublish: !!user.isAdmin || !!user.canPublish,
     firstName: user.firstName || null,
     photoUrl: user.photoUrl || null,
     isNewUser: false,

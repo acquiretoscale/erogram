@@ -45,6 +45,7 @@ export async function GET(req: NextRequest) {
       photoUrl: u.photoUrl || null,
       isAdmin: user.isAdmin,
       isPublisher: !!u.isPublisher,
+      canPublish: !!user.isAdmin || !!u.canPublish,
       authProvider,
       premium: isPremium,
       premiumPlan: isPremium ? (u.premiumPlan || null) : null,

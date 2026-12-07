@@ -16,6 +16,8 @@ export const userSchema = new Schema(
     password: { type: String },
     /** Publisher role: can add/edit listings via the publisher panel. Set in /admin/users. */
     isPublisher: { type: Boolean, default: false },
+    /** Publisher may publish live. Off = drafts only (an admin approves). */
+    canPublish: { type: Boolean, default: false },
     emailVerified: { type: Boolean, default: false },
     emailVerifyToken: { type: String, default: null },
     emailVerifyTokenExpires: { type: Date, default: null },
@@ -1435,6 +1437,8 @@ const ainsfwSubmissionSchema = new Schema(
     vendor: { type: String, default: '' },
     /** Publisher choice per client deal: keep outbound links dofollow. */
     dofollow: { type: Boolean, default: false },
+    /** Who saved it (publisher username), for the review page. */
+    createdByName: { type: String, default: '' },
     description: { type: String, required: true },
     image: { type: String, default: '/assets/image.jpg' },
     websiteUrl: { type: String, required: true },
@@ -1591,6 +1595,7 @@ const exploreSiteOverrideSchema = new Schema(
     isCustom: { type: Boolean, default: false },
     /** Publisher choice per client deal: keep the Visit link dofollow. */
     dofollow: { type: Boolean, default: false },
+    createdByName: { type: String, default: '' },
   },
   { timestamps: true },
 );

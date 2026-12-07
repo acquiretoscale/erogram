@@ -3,7 +3,7 @@
 import jwt from 'jsonwebtoken';
 import connectDB from '@/lib/db/mongodb';
 import { AINsfwSubmission, AINsfwToolStats, ExploreSiteOverride, User } from '@/lib/models';
-import { isPublisherToken } from '@/lib/auth/publisherAccess';
+import { canPublishToken, getPublisher, isPublisherToken } from '@/lib/auth/publisherAccess';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default_jwt_secret';
 
@@ -25,10 +25,6 @@ import { EXPLORE_CATEGORIES } from '@/lib/explore/topPornSitesData';
 import { slugifyExploreSiteKey } from '@/lib/explore/exploreCustomSites';
 import { getExploreSiteListing } from '@/lib/explore/exploreSiteListings';
 import { revalidatePath } from 'next/cache';
-
-async function requirePublisher(token: string) {
-  if (!(await isPublisherToken(token))) throw new Error('Unauthorized');
-}
 
 export async function getPublisherListingChoices() {
   return {
@@ -54,7 +50,9 @@ export async function submitPublisherDraft(
     reviewBlocks?: { title: string; body: string }[];
   },
 ) {
-  await requirePublisher(token);
+  const who = await getPublisher(token);
+  if (!who) throw new Error('Unauthorized');
+  if (input.publish && !who.canPublish) throw new Error('This account can only save drafts. An admin must approve, or give it publish rights.');
   const name = input.name.trim();
   const url = input.url.trim();
   const description = (input.description || '').trim() || name;
@@ -79,6 +77,7 @@ export async function submitPublisherDraft(
     const featuredExpiresAt = days ? new Date(Date.now() + days * 24 * 60 * 60 * 1000) : null;
     const created = await AINsfwSubmission.create({
       dofollow: !!input.dofollow,
+      createdByName: who.username,
       name,
       slug,
       category: primary,
@@ -145,6 +144,7 @@ export async function submitPublisherDraft(
     isCustom: true,
     hidden: true,
     dofollow: !!input.dofollow,
+    createdByName: who.username,
   });
   if (input.publish) {
     const { approveExploreDraft } = await import('@/lib/actions/exploreAdmin');
@@ -162,17 +162,21 @@ export async function listAinsfwDrafts(token: string) {
     unlisted: true,
     awaitingAdminReview: true,
     paymentStatus: 'none',
-  }).select('name slug category').sort({ createdAt: -1 }).lean();
+  }).select('name slug category tryNowUrl dofollow createdByName createdAt').sort({ createdAt: -1 }).lean();
   return rows.map((row) => ({
     id: String(row._id),
     name: String(row.name),
     slug: String(row.slug),
     category: String(row.category || ''),
+    url: String(row.tryNowUrl || ''),
+    dofollow: !!row.dofollow,
+    by: String(row.createdByName || ''),
+    at: row.createdAt ? new Date(row.createdAt as Date).toISOString() : '',
   }));
 }
 
 export async function approveAinsfwDraft(token: string, id: string) {
-  if (!(await isPublisherToken(token))) throw new Error('Unauthorized');
+  if (!(await canPublishToken(token))) throw new Error('Only an admin or a publisher with publish rights can approve.');
   await connectDB();
   const doc = await AINsfwSubmission.findByIdAndUpdate(
     id,
@@ -204,5 +208,23 @@ export async function approveAinsfwDraft(token: string, id: string) {
   }
   const { revalidateAinsfwPublic } = await import('@/lib/actions/ainsfw');
   await revalidateAinsfwPublic(doc.slug);
+  return { ok: true as const };
+}
+
+/** Reject = delete a draft that never went live. Admins / publishers with publish rights only. */
+export async function rejectDraft(
+  token: string,
+  draft: { kind: 'ainsfw'; id: string } | { kind: 'porn'; categorySlug: string; siteKey: string },
+) {
+  if (!(await canPublishToken(token))) throw new Error('Only an admin or a publisher with publish rights can reject.');
+  await connectDB();
+  if (draft.kind === 'ainsfw') {
+    const doc = await AINsfwSubmission.findOneAndDelete({ _id: draft.id, status: 'pending', unlisted: true, paymentStatus: 'none' }).lean() as { slug?: string } | null;
+    if (!doc) throw new Error('Draft not found');
+    if (doc.slug) await AINsfwToolStats.deleteOne({ slug: doc.slug });
+  } else {
+    const doc = await ExploreSiteOverride.findOneAndDelete({ categorySlug: draft.categorySlug, siteKey: draft.siteKey, isCustom: true, hidden: true });
+    if (!doc) throw new Error('Draft not found');
+  }
   return { ok: true as const };
 }

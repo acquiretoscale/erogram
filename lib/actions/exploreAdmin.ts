@@ -6,7 +6,7 @@ import connectDB from '@/lib/db/mongodb';
 import { ExploreCategoryOrder, ExploreSiteOverride, User } from '@/lib/models';
 import { getExploreSiteListing, getExploreSiteListingByRootSlug, exploreListingRootSlug, exploreSiteListingPath } from '@/lib/explore/exploreSiteListings';
 import { customRowToListing, slugifyExploreSiteKey } from '@/lib/explore/exploreCustomSites';
-import { isPublisherToken } from '@/lib/auth/publisherAccess';
+import { canPublishToken, isPublisherToken } from '@/lib/auth/publisherAccess';
 import type { ExploreSiteListing } from '@/lib/explore/exploreSiteListings';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default_jwt_secret';
@@ -180,7 +180,7 @@ export async function updateExploreSiteListing(
   },
 ) {
   const admin = await authenticateAdmin(token);
-  if (!admin && !(await isPublisherToken(token))) throw new Error('Unauthorized');
+  if (!admin && !(await canPublishToken(token))) throw new Error('Unauthorized');
 
   await connectDB();
   await ExploreSiteOverride.findOneAndUpdate(
@@ -325,7 +325,7 @@ export async function listExploreDrafts(token: string) {
   if (!admin && !(await isPublisherToken(token))) return [];
   await connectDB();
   const rows = await ExploreSiteOverride.find({ isCustom: true, hidden: true })
-    .select('categorySlug siteKey name externalUrl')
+    .select('categorySlug siteKey name externalUrl dofollow createdByName createdAt')
     .sort({ createdAt: -1 })
     .lean();
   return rows.map((row) => ({
@@ -333,12 +333,14 @@ export async function listExploreDrafts(token: string) {
     siteKey: String(row.siteKey),
     name: String(row.name || row.siteKey),
     externalUrl: String(row.externalUrl || ''),
+    dofollow: !!row.dofollow,
+    by: String(row.createdByName || ''),
+    at: row.createdAt ? new Date(row.createdAt as Date).toISOString() : '',
   }));
 }
 
 export async function approveExploreDraft(token: string, categorySlug: string, siteKey: string) {
-  const admin = await authenticateAdmin(token);
-  if (!admin && !(await isPublisherToken(token))) throw new Error('Unauthorized');
+  if (!(await canPublishToken(token))) throw new Error('Only an admin or a publisher with publish rights can approve.');
   await connectDB();
   const row = await ExploreSiteOverride.findOneAndUpdate(
     { categorySlug, siteKey, isCustom: true, hidden: true },

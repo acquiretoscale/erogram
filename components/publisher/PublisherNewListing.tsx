@@ -37,6 +37,15 @@ export default function PublisherNewListing({ onClose }: { onClose: () => void }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
+  const [canPublish, setCanPublish] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem('token') || '';
+    fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => r.json())
+      .then((d) => setCanPublish(!!d?.canPublish))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     getPublisherListingChoices().then((next) => {
@@ -90,8 +99,8 @@ export default function PublisherNewListing({ onClose }: { onClose: () => void }
       setDone(publish
         ? "Published. It's live now."
         : section === 'ainsfw'
-          ? 'Saved as a draft. It sits at the top of AI NSFW until you approve it.'
-          : 'Saved as a draft. You approve it at the top of Porn websites.');
+          ? 'Saved as a draft. An admin reviews it in Admin → Pending Actions → Drafts.'
+          : 'Saved as a draft. An admin reviews it in Admin → Pending Actions → Drafts.');
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Could not save');
     } finally {
@@ -182,13 +191,15 @@ export default function PublisherNewListing({ onClose }: { onClose: () => void }
             )}
 
             {error ? <p className="text-sm font-semibold text-red-400">{error}</p> : null}
-            <div className="grid grid-cols-2 gap-2">
+            <div className={`grid gap-2 ${canPublish ? 'grid-cols-2' : 'grid-cols-1'}`}>
               <button type="button" disabled={busy} onClick={() => void save(false)} className="py-2.5 rounded-lg bg-white/10 text-white text-sm font-black disabled:opacity-50">
                 {busy ? 'Saving…' : 'Save draft'}
               </button>
-              <button type="button" disabled={busy} onClick={() => void save(true)} className="py-2.5 rounded-lg bg-white text-black text-sm font-black disabled:opacity-50">
-                {busy ? 'Saving…' : 'Publish'}
-              </button>
+              {canPublish ? (
+                <button type="button" disabled={busy} onClick={() => void save(true)} className="py-2.5 rounded-lg bg-white text-black text-sm font-black disabled:opacity-50">
+                  {busy ? 'Saving…' : 'Publish'}
+                </button>
+              ) : null}
             </div>
           </div>
         )}

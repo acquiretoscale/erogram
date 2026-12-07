@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import { revalidatePath } from 'next/cache';
 import connectDB from '@/lib/db/mongodb';
 import { SystemConfig, User } from '@/lib/models';
-import { isPublisherToken } from '@/lib/auth/publisherAccess';
+import { canPublishToken } from '@/lib/auth/publisherAccess';
 import type { MediaKitContent } from '@/lib/mediakit/types';
 import { resolveMediaKitContent, setMediaKitField } from '@/lib/mediakit/resolve';
 
@@ -17,7 +17,7 @@ export type MediaKitSaveResult =
 
 async function canEditMediaKit(token: string) {
   if (!token) return false;
-  if (await isPublisherToken(token)) return true;
+  if (await canPublishToken(token)) return true;
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as { id?: string };
     if (!decoded.id) return false;

@@ -22,3 +22,24 @@ export async function isPublisherToken(token: string): Promise<boolean> {
     return false;
   }
 }
+
+/** The signed-in publisher/admin, or null. canPublish = may go live without review. */
+export async function getPublisher(token: string): Promise<{ username: string; canPublish: boolean } | null> {
+  if (!token) return null;
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as { id?: string };
+    if (!decoded.id) return null;
+    await connectDB();
+    const user = await User.findById(decoded.id).select('username isPublisher isAdmin canPublish').lean() as
+      { username?: string; isPublisher?: boolean; isAdmin?: boolean; canPublish?: boolean } | null;
+    if (!user || !(user.isPublisher || user.isAdmin)) return null;
+    return { username: String(user.username || ''), canPublish: !!(user.isAdmin || user.canPublish) };
+  } catch {
+    return null;
+  }
+}
+
+/** True for admins and for publishers an admin gave publish rights. */
+export async function canPublishToken(token: string): Promise<boolean> {
+  return !!(await getPublisher(token))?.canPublish;
+}
