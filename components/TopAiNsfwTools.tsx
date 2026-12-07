@@ -67,10 +67,10 @@ export default function TopAiNsfwTools({ data, className = 'mt-16' }: { data?: T
                       decoding="async"
                       width={320}
                       height={180}
-                      className="absolute inset-0 h-full w-full object-cover opacity-60 group-hover:opacity-75 transition-opacity"
+                      className="absolute inset-0 h-full w-full object-cover opacity-45 group-hover:opacity-60 transition-opacity"
                     />
                   )}
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/20" />
                   <span className="absolute inset-x-0 bottom-0 p-3 text-sm sm:text-[15px] font-bold text-white leading-tight">{cat.label}</span>
                 </Link>
               </li>
