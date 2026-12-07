@@ -17,6 +17,7 @@ const NAV_PRE: Array<{ labelKey: string; fallback: string; href: string; badge?:
   { labelKey: 'nav.groups', fallback: 'Groups', href: '/groups' },
   { labelKey: 'nav.bots', fallback: 'Bots', href: '/bots' },
   { labelKey: 'nav.aiNsfw', fallback: 'AI NSFW', href: '/ainsfw' },
+  { labelKey: 'nav.bestAiNsfw', fallback: 'Best AI NSFW', href: '/best-ainsfw' },
   { labelKey: 'nav.onlyfans', fallback: 'OFsearch', href: '/ofsearch' },
 ];
 

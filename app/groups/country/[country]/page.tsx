@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import connectDB from '@/lib/db/mongodb';
 import { Group } from '@/lib/models';
 import GroupsClient from '../../GroupsClient';
+import { pickTopAiNsfw } from '@/lib/ainsfw/topAiNsfwPicks';
 import { detectDeviceFromUserAgent } from '@/lib/utils/device';
 import { getActiveCampaigns, getActiveFeedCampaigns } from '@/lib/actions/campaigns';
 import { buildSocialMeta } from '@/lib/seo/socialMeta';
@@ -292,6 +293,7 @@ export default async function CountryGroupsPage({ params }: PageProps) {
       initialIsMobile={isMobile}
       initialIsTelegram={isTelegram}
       topBannerCampaigns={topBannerForPage}
+      aiNsfwPicks={pickTopAiNsfw(`/groups/country/${country}`)}
     />
   );
 }

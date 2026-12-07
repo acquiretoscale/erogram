@@ -10,6 +10,8 @@ import connectDB from '@/lib/db/mongodb';
 import { Group } from '@/lib/models';
 import { buildSocialMeta, buildMetadataAlternates, CANONICAL_BASE } from '@/lib/seo/socialMeta';
 import UncensoredAiLinks from '@/components/UncensoredAiLinks';
+import TopAiNsfwTools from '@/components/TopAiNsfwTools';
+import { pickTopAiNsfw } from '@/lib/ainsfw/topAiNsfwPicks';
 
 const canonicalBase = CANONICAL_BASE;
 
@@ -80,6 +82,7 @@ export default async function BestGroupsIndexPage() {
                         </Link>
                     ))}
                 </div>
+                <TopAiNsfwTools picks={pickTopAiNsfw('/best-telegram-groups')} />
                 <UncensoredAiLinks />
             </main>
         </div>
