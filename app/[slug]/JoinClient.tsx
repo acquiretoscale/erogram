@@ -25,6 +25,8 @@ import { entityShowsVerifiedBadge } from '@/lib/boostPricing';
 import JoinGroupFeaturedOfBlock from '@/app/components/JoinGroupFeaturedOfBlock';
 import type { HomeFeaturedOfCreator } from '@/lib/explore/homeFeaturedOfCreator';
 import TrendingToolsBlock from '@/app/ainsfw/TrendingToolsBlock';
+import TopAiNsfwTools from '@/components/TopAiNsfwTools';
+import type { TopAiNsfwBlockData } from '@/lib/ainsfw/topAiNsfwPicks';
 import AinsfwHubVideoBanner, { FAPWISE_HREF, FAPWISE_SRC } from '@/components/ainsfw/AinsfwHubVideoBanner';
 import type { AinsfwTrendingItem } from '@/lib/ainsfw/trendingTools';
 
@@ -144,6 +146,7 @@ interface JoinClientProps {
   rankingCoverImages?: Record<string, string>;
   joinFeaturedOfCreator?: HomeFeaturedOfCreator | null;
   trendingTools?: AinsfwTrendingItem[];
+  aiNsfwBlock?: TopAiNsfwBlockData | null;
 }
 
 interface PopupAdvert {
@@ -255,7 +258,7 @@ function VaultTeaserBlock({ items }: { items: VaultTeaserItem[] }) {
   );
 }
 
-export default function JoinClient({ entity, type, similarGroups = [], initialIsMobile = false, initialIsTelegram = false, joinCtaCampaign = null, topBannerCampaigns = [], isDeleted = false, vaultTeaser = [], featuredCreators = [], rankingCoverImages = {}, joinFeaturedOfCreator = null, trendingTools = [] }: JoinClientProps) {
+export default function JoinClient({ entity, type, similarGroups = [], initialIsMobile = false, initialIsTelegram = false, joinCtaCampaign = null, topBannerCampaigns = [], isDeleted = false, vaultTeaser = [], featuredCreators = [], rankingCoverImages = {}, joinFeaturedOfCreator = null, trendingTools = [], aiNsfwBlock = null }: JoinClientProps) {
   const [countdown, setCountdown] = useState(0);
   const [linkReady, setLinkReady] = useState(false);
   const [buttonConfig, setButtonConfig] = useState<ButtonConfig | null>(null);
@@ -1157,6 +1160,8 @@ export default function JoinClient({ entity, type, similarGroups = [], initialIs
             </motion.div>
           </div>
         </div >
+
+        {type === 'group' && <TopAiNsfwTools data={aiNsfwBlock} />}
 
         {/* Similar Groups Section */}
         {

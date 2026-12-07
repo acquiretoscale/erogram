@@ -4,6 +4,7 @@ import Link from 'next/link';
 import connectDB from '@/lib/db/mongodb';
 import { Group, Bot, StorySlideContent, SiteConfig } from '@/lib/models';
 import GroupsClient from './GroupsClient';
+import { getTopAiNsfwBlock } from '@/lib/ainsfw/topAiNsfwPicks';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { getActiveCampaigns, getActiveFeedCampaigns } from '@/lib/actions/campaigns';
 import { getFeaturedCreatorFeedItems, getLinkedOFCreatorClaimKeys } from '@/lib/actions/publicData';
@@ -597,6 +598,7 @@ export async function GroupsPageView({ page = 1 }: { page?: number }) {
           paginationCurrentPage={currentPage}
           paginationTotalPages={paginationTotalPages}
           groupsPageSize={GROUPS_FEED_PAGE_SIZE}
+          aiNsfwBlock={await getTopAiNsfwBlock()}
         />
       </ErrorBoundary>
     </>

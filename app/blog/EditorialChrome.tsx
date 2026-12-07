@@ -13,10 +13,11 @@ import { TelegramPlaneIcon } from '@/lib/icons/TelegramPlaneIcon';
 import PublisherNewListing from '@/components/publisher/PublisherNewListing';
 import { useLiveVisitorSeed } from '@/components/LiveVisitorSeed';
 
-const NAV_PRE: Array<{ labelKey: string; fallback: string; href: string; badge?: string }> = [
+const NAV_PRE: Array<{ labelKey: string; fallback: string; href: string; badge?: string; wideOnly?: boolean }> = [
   { labelKey: 'nav.groups', fallback: 'Groups', href: '/groups' },
   { labelKey: 'nav.bots', fallback: 'Bots', href: '/bots' },
   { labelKey: 'nav.aiNsfw', fallback: 'AI NSFW', href: '/ainsfw' },
+  { labelKey: 'nav.bestAiNsfw', fallback: 'Best AI NSFW', href: '/best-ainsfw', wideOnly: true },
   { labelKey: 'nav.onlyfans', fallback: 'OFsearch', href: '/ofsearch' },
 ];
 
@@ -592,7 +593,7 @@ export function EditorialMasthead({ accent, fixed = false, wordmarkMode = 'defau
             <Link
               key={n.href}
               href={lp(n.href)}
-              className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold tracking-[0.18em] uppercase text-white hover:text-white/80 transition-colors"
+              className={`shrink-0 ${n.wideOnly ? 'hidden xl:inline-flex' : 'inline-flex'} items-center gap-1 text-[11px] font-bold tracking-[0.18em] uppercase text-white hover:text-white/80 transition-colors`}
             >
               {t(n.labelKey, n.fallback)}
               {n.badge && (
