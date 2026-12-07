@@ -1,5 +1,6 @@
 'use server';
 
+import { pingIndexNow } from '@/lib/utils/indexNow';
 import jwt from 'jsonwebtoken';
 import { revalidatePath } from 'next/cache';
 import connectDB from '@/lib/db/mongodb';
@@ -157,6 +158,7 @@ export async function createLinkExchangePartner(
   if (exploreListingSlug && !draft) registerExploreDofollowPartnerSlug(exploreListingSlug);
 
   revalidatePath('/partners');
+  if (!draft) void pingIndexNow('https://erogramx.com/partners').catch(() => {});
   return { ok: true, id: String(row._id), draft };
 }
 
@@ -171,6 +173,7 @@ export async function removeLinkExchangePartner(token: string, id: string) {
   await LinkExchangePartner.findByIdAndUpdate(id, { hidden: true });
 
   revalidatePath('/partners');
+  void pingIndexNow('https://erogramx.com/partners').catch(() => {});
   return { ok: true };
 }
 
@@ -205,5 +208,6 @@ export async function reviewPartnerDraft(token: string, id: string, approve: boo
     if (!row) throw new Error('Draft not found');
   }
   revalidatePath('/partners');
+  void pingIndexNow('https://erogramx.com/partners').catch(() => {});
   return { ok: true as const };
 }

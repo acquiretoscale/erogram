@@ -234,6 +234,7 @@ export async function DELETE(
     }
 
     revalidateGroupPage(group.slug);
+    void pingIndexNow(`https://erogramx.com/${group.slug}`).catch(() => {});
 
     return NextResponse.json({ message: 'Group permanently deleted' });
   } catch (error: any) {

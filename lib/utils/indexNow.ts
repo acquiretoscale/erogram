@@ -26,6 +26,11 @@ async function pingGoogleSitemap() {
  */
 export async function pingIndexNow(url: string) {
   if (!url) return;
+  // Never ping search engines from a local/test copy (local database).
+  if (/127\.0\.0\.1|localhost/.test(process.env.MONGODB_URI || '')) {
+    console.log('[SEO] IndexNow skipped (test copy):', url);
+    return;
+  }
 
   const engines = [
     { name: 'Bing', endpoint: `https://www.bing.com/indexnow?url=${encodeURIComponent(url)}&key=${INDEXNOW_KEY}` },

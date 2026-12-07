@@ -1,5 +1,6 @@
 'use server';
 
+import { pingIndexNow } from '@/lib/utils/indexNow';
 import jwt from 'jsonwebtoken';
 import { revalidatePath } from 'next/cache';
 import connectDB from '@/lib/db/mongodb';
@@ -26,6 +27,8 @@ async function requireAinsfwAdmin(token: string) {
 }
 
 export async function revalidateAinsfwPublic(slug?: string) {
+  // Tell Bing/Yandex right away (IndexNow). Fire and forget.
+  if (slug) void pingIndexNow(`https://erogramx.com/ainsfw/${slug}`).catch(() => {});
   try {
     for (const locale of LOCALES) {
       const prefix = locale === 'en' ? '' : `/${locale}`;

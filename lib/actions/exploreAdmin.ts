@@ -1,5 +1,6 @@
 'use server';
 
+import { pingIndexNow } from '@/lib/utils/indexNow';
 import jwt from 'jsonwebtoken';
 import { revalidatePath } from 'next/cache';
 import connectDB from '@/lib/db/mongodb';
@@ -195,6 +196,7 @@ export async function updateExploreSiteListing(
   revalidatePath('/best-porn');
   revalidatePath(`/best-porn/${input.siteKey}`);
   revalidatePath(exploreSiteListingPath(input.siteKey, input.categorySlug));
+  void pingIndexNow(`https://erogramx.com${exploreSiteListingPath(input.siteKey, input.categorySlug)}`).catch(() => {});
   return { ok: true };
 }
 
@@ -288,6 +290,7 @@ export async function addExploreSite(
   revalidatePath('/best-porn');
   revalidatePath(`/best-porn/${siteKey}`);
   revalidatePath(exploreSiteListingPath(siteKey, input.categorySlug));
+  void pingIndexNow(`https://erogramx.com${exploreSiteListingPath(siteKey, input.categorySlug)}`).catch(() => {});
   return { ok: true, siteKey };
 }
 
@@ -317,6 +320,7 @@ export async function removeExploreSite(
   revalidatePath('/best-porn');
   revalidatePath(`/best-porn/${siteKey}`);
   revalidatePath(exploreSiteListingPath(siteKey, categorySlug));
+  void pingIndexNow(`https://erogramx.com${exploreSiteListingPath(siteKey, categorySlug)}`).catch(() => {});
   return { ok: true };
 }
 
@@ -352,5 +356,6 @@ export async function approveExploreDraft(token: string, categorySlug: string, s
   revalidatePath('/best-porn');
   revalidatePath(`/best-porn/${siteKey}`);
   revalidatePath(exploreSiteListingPath(siteKey, categorySlug));
+  void pingIndexNow(`https://erogramx.com${exploreSiteListingPath(siteKey, categorySlug)}`).catch(() => {});
   return { ok: true };
 }
