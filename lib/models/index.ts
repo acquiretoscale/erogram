@@ -1451,6 +1451,7 @@ const ainsfwSubmissionSchema = new Schema(
     subscription: { type: String, default: '' },
     payment: { type: [String], default: [] },
     tryNowUrl: { type: String, default: '' },
+    reviewCtaUrl: { type: String, default: '' },
     contactEmail: { type: String, default: '' },
     contactTelegram: { type: String, default: '' },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
@@ -1494,6 +1495,12 @@ if (!AINsfwSubmission.schema.path('awaitingAdminReview')) {
 }
 if (!AINsfwSubmission.schema.path('featuredDuration')) {
   AINsfwSubmission.schema.add({ featuredDuration: { type: String, default: '' } });
+}
+if (!AINsfwSubmission.schema.path('reviewCtaUrl')) {
+  AINsfwSubmission.schema.add({ reviewCtaUrl: { type: String, default: '' } });
+}
+if (!AINsfwSubmission.schema.path('dofollow')) {
+  AINsfwSubmission.schema.add({ dofollow: { type: Boolean, default: false } });
 }
 
 // Bot Stats — votes (per-bot aggregate, mirrors AINsfwToolStats)

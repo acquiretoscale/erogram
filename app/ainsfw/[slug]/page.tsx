@@ -55,6 +55,7 @@ function mapSubmissionToTool(d: {
   metaTitle?: string;
   metaDescription?: string;
   dofollow?: boolean;
+  reviewCtaUrl?: string;
   createdAt?: Date | string;
   paidAt?: Date | string;
 }): AINsfwTool {
@@ -79,6 +80,7 @@ function mapSubmissionToTool(d: {
     metaTitle: d.metaTitle || '',
     metaDescription: d.metaDescription || '',
     dofollow: !!d.dofollow,
+    reviewCtaUrl: d.reviewCtaUrl || '',
     createdAt: d.paidAt || d.createdAt ? new Date((d.paidAt || d.createdAt) as string).toISOString() : undefined,
   };
 }
@@ -247,6 +249,10 @@ export default async function AINsfwToolPage({ params }: PageProps) {
           categories: submissionTool.categories?.length ? submissionTool.categories : catalogTool.categories,
           tags: submissionTool.tags.length ? submissionTool.tags : catalogTool.tags,
           submissionTier: submissionTool.submissionTier,
+          tryNowUrl: submissionTool.tryNowUrl || catalogTool.tryNowUrl,
+          sourceUrl: submissionTool.sourceUrl || catalogTool.sourceUrl,
+          dofollow: submissionTool.dofollow,
+          reviewCtaUrl: submissionTool.reviewCtaUrl,
         }
       : catalogTool
     : submissionTool;

@@ -248,6 +248,7 @@ export default function ToolCard({ tool, index, initialStats, onVoteChange, feat
   const hubOutbound = resolveAinsfwOutbound(tool);
   const hubSiteUrl = hubOutbound.href;
   const hubSiteIsLink = /^https?:\/\//i.test(hubSiteUrl);
+  const outboundRel = tool.dofollow ? 'noopener noreferrer' : 'nofollow noopener noreferrer';
 
   const renderCardMedia = (opts: { eager?: boolean; imgClassName?: string }) => {
     if (!isInView) return null;
@@ -770,7 +771,7 @@ export default function ToolCard({ tool, index, initialStats, onVoteChange, feat
                   <a
                     href={hubSiteUrl}
                     target="_blank"
-                    rel="nofollow noopener noreferrer"
+                    rel={outboundRel}
                     onClick={() => {
                       void trackAinsfwToolClick(tool.slug);
                       if (campaignId) trackClick(campaignId, 'ainsfw-featured');

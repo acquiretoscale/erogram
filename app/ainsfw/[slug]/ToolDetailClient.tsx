@@ -703,7 +703,8 @@ export default function ToolDetailClient({ tool, fullReview, showVerified = fals
       ? tool.image : placeholder
   );
   const [description, setDescription] = useState(tool.description);
-  const [visitHref, setVisitHref] = useState(() => resolveAinsfwOutbound(tool).href);
+  const [visitHref, setVisitHref] = useState(() => (tool.reviewCtaUrl || resolveAinsfwOutbound(tool).href).trim());
+  const [nakedHref, setNakedHref] = useState(() => resolveAinsfwOutbound(tool).nakedHref);
   const [siteLabel, setSiteLabel] = useState(() => resolveAinsfwOutbound(tool).label);
 
   const [isAdmin, setIsAdmin] = useState(false);
@@ -770,9 +771,10 @@ export default function ToolDetailClient({ tool, fullReview, showVerified = fals
     );
     setDescription(tool.description);
     const outbound = resolveAinsfwOutbound(tool);
-    setVisitHref(outbound.href);
+    setVisitHref((tool.reviewCtaUrl || outbound.href).trim());
+    setNakedHref(outbound.nakedHref);
     setSiteLabel(outbound.label);
-  }, [tool.image, tool.description, tool.tryNowUrl, tool.sourceUrl]);
+  }, [tool.image, tool.description, tool.tryNowUrl, tool.sourceUrl, tool.reviewCtaUrl]);
 
   const handleVisit = () => {
     setIsRedirecting(true);
@@ -913,7 +915,7 @@ export default function ToolDetailClient({ tool, fullReview, showVerified = fals
                   </h1>
                 </div>
                 <NakedSiteLink
-                  href={visitHref}
+                  href={nakedHref}
                   label={siteLabel}
                   rel={visitRel}
                   onTrack={() => { void trackAinsfwToolClick(tool.slug); }}
@@ -1483,6 +1485,7 @@ export default function ToolDetailClient({ tool, fullReview, showVerified = fals
           onTryNowUrlChange={(url) => {
             const outbound = resolveAinsfwOutbound({ tryNowUrl: url, sourceUrl: tool.sourceUrl });
             setVisitHref(outbound.href);
+            setNakedHref(outbound.nakedHref);
             setSiteLabel(outbound.label);
           }}
           onVotesChange={(up, down) => setVotes({ up, down })}
